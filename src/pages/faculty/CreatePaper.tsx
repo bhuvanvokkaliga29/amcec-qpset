@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useApp } from '@/contexts/AppContext';
-import { sampleModules, ModuleData, QuestionItem } from '@/data/mockData';
+import { sampleModules, sampleInternalModules, ModuleData, InternalModuleData, QuestionItem, InternalQuestionItem, questionSuggestions } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Bot, CheckCircle, AlertTriangle, Lightbulb, Save } from 'lucide-react';
+import { Bot, CheckCircle, AlertTriangle, Lightbulb, Save, Sparkles, RefreshCw, Zap, BookOpen } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 const bloomsLevels = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
 const bloomsLabels: Record<string, string> = { L1: 'Remember', L2: 'Understand', L3: 'Apply', L4: 'Analyze', L5: 'Evaluate', L6: 'Create' };
@@ -19,129 +20,238 @@ const getDifficulty = (level: string) => {
   return { label: 'Hard', color: 'bg-destructive/15 text-destructive', emoji: '🔴' };
 };
 
-function QuestionRow({ q, onChange }: { q: QuestionItem; onChange: (updated: QuestionItem) => void }) {
+function QuestionRow({ q, onChange, onPickSuggestion, label }: { q: QuestionItem; onChange: (updated: QuestionItem) => void; onPickSuggestion: () => void; label: string }) {
   const diff = getDifficulty(q.bloomsLevel);
   return (
-    <div className="flex flex-col sm:flex-row gap-2 items-start p-3 bg-secondary/30 rounded-lg">
-      <Input value={q.text} onChange={e => onChange({ ...q, text: e.target.value })} className="flex-1 text-sm" placeholder="Enter question..." />
-      <Select value={q.bloomsLevel} onValueChange={v => onChange({ ...q, bloomsLevel: v })}>
-        <SelectTrigger className="w-24 text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent>{bloomsLevels.map(l => <SelectItem key={l} value={l}>{l} ({bloomsLabels[l]})</SelectItem>)}</SelectContent>
-      </Select>
-      <Select value={q.coMapping} onValueChange={v => onChange({ ...q, coMapping: v })}>
-        <SelectTrigger className="w-20 text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent>{coOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-      </Select>
-      <span className={`text-xs px-2 py-1 rounded ${diff.color} whitespace-nowrap`}>{diff.emoji} {diff.label}</span>
-      <Input type="number" value={q.marks} onChange={e => onChange({ ...q, marks: Number(e.target.value) })} className="w-16 text-xs text-center" />
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <button onClick={onPickSuggestion} className="text-[10px] text-accent hover:underline flex items-center gap-1">
+          <Sparkles className="h-3 w-3" /> Pick from suggestions
+        </button>
+      </div>
+      <div className="flex flex-col sm:flex-row gap-2 items-start p-3 bg-secondary/20 rounded-lg border border-transparent hover:border-border transition-colors">
+        <Input value={q.text} onChange={e => onChange({ ...q, text: e.target.value })} className="flex-1 text-xs h-9" placeholder="Enter question..." />
+        <Select value={q.bloomsLevel} onValueChange={v => onChange({ ...q, bloomsLevel: v })}>
+          <SelectTrigger className="w-28 text-[10px] h-9"><SelectValue /></SelectTrigger>
+          <SelectContent>{bloomsLevels.map(l => <SelectItem key={l} value={l}>{l} ({bloomsLabels[l]})</SelectItem>)}</SelectContent>
+        </Select>
+        <Select value={q.coMapping} onValueChange={v => onChange({ ...q, coMapping: v })}>
+          <SelectTrigger className="w-20 text-[10px] h-9"><SelectValue /></SelectTrigger>
+          <SelectContent>{coOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+        </Select>
+        <span className={`text-[10px] px-2 py-1.5 rounded ${diff.color} whitespace-nowrap`}>{diff.emoji} {diff.label}</span>
+        <Input type="number" value={q.marks} onChange={e => onChange({ ...q, marks: Number(e.target.value) })} className="w-14 text-[10px] text-center h-9" />
+      </div>
+    </div>
+  );
+}
+
+function InternalQuestionRow({ q, onChange, label }: { q: InternalQuestionItem; onChange: (updated: InternalQuestionItem) => void; label: string }) {
+  const diff = getDifficulty(q.bloomsLevel);
+  return (
+    <div className="space-y-1">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <div className="flex flex-col sm:flex-row gap-2 items-start p-2.5 bg-secondary/20 rounded-lg">
+        <Input value={q.text} onChange={e => onChange({ ...q, text: e.target.value })} className="flex-1 text-xs h-8" placeholder="Enter question..." />
+        <Select value={q.bloomsLevel} onValueChange={v => onChange({ ...q, bloomsLevel: v })}>
+          <SelectTrigger className="w-24 text-[10px] h-8"><SelectValue /></SelectTrigger>
+          <SelectContent>{bloomsLevels.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
+        </Select>
+        <Select value={q.coMapping} onValueChange={v => onChange({ ...q, coMapping: v })}>
+          <SelectTrigger className="w-18 text-[10px] h-8"><SelectValue /></SelectTrigger>
+          <SelectContent>{coOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+        </Select>
+        <span className={`text-[10px] px-2 py-1 rounded ${diff.color} whitespace-nowrap`}>{diff.emoji}</span>
+        <Input type="number" value={q.marks} onChange={e => onChange({ ...q, marks: Number(e.target.value) })} className="w-12 text-[10px] text-center h-8" />
+      </div>
     </div>
   );
 }
 
 export default function CreatePaper() {
   const { currentUser } = useAuth();
-  const { addNotification } = useApp();
+  const { addNotification, getAssignmentsForFaculty } = useApp();
   const { toast } = useToast();
   const [modules, setModules] = useState<ModuleData[]>(sampleModules);
+  const [internalModules, setInternalModules] = useState<InternalModuleData[]>(sampleInternalModules);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [targetQuestion, setTargetQuestion] = useState<{ moduleId: number; qKey: string } | null>(null);
 
   if (!currentUser) return null;
+
+  const myAssignments = getAssignmentsForFaculty(currentUser.id);
+  const currentAssignment = myAssignments[0]; // Use first assignment
+  const isInternal = currentAssignment?.examType?.includes('40 Marks') || false;
+  const maxMarks = isInternal ? 40 : 100;
+  const examTime = isInternal ? '2 Hours' : '3 Hours';
 
   const updateQuestion = (moduleId: number, qKey: string, updated: QuestionItem) => {
     setModules(prev => prev.map(m => m.id === moduleId ? { ...m, questions: { ...m.questions, [qKey]: updated } } : m));
   };
 
-  const allQuestions = modules.flatMap(m => [m.questions.q1a, m.questions.q1b, m.questions.q2a, m.questions.q2b]);
+  const updateInternalQuestion = (moduleId: number, qNum: 'q1' | 'q2', part: 'a' | 'b' | 'c', updated: InternalQuestionItem) => {
+    setInternalModules(prev => prev.map(m =>
+      m.id === moduleId ? { ...m, questions: { ...m.questions, [qNum]: { ...m.questions[qNum], [part]: updated } } } : m
+    ));
+  };
+
+  const allQuestions = isInternal
+    ? internalModules.flatMap(m => [m.questions.q1.a, m.questions.q1.b, m.questions.q1.c, m.questions.q2.a, m.questions.q2.b, m.questions.q2.c])
+    : modules.flatMap(m => [m.questions.q1a, m.questions.q1b, m.questions.q2a, m.questions.q2b]);
+
   const easy = allQuestions.filter(q => ['L1', 'L2'].includes(q.bloomsLevel)).length;
   const medium = allQuestions.filter(q => ['L3', 'L4'].includes(q.bloomsLevel)).length;
   const hard = allQuestions.filter(q => ['L5', 'L6'].includes(q.bloomsLevel)).length;
   const total = allQuestions.length;
-  const easyPct = Math.round((easy / total) * 100);
-  const mediumPct = Math.round((medium / total) * 100);
-  const hardPct = Math.round((hard / total) * 100);
+  const easyPct = total > 0 ? Math.round((easy / total) * 100) : 0;
+  const mediumPct = total > 0 ? Math.round((medium / total) * 100) : 0;
+  const hardPct = total > 0 ? Math.round((hard / total) * 100) : 0;
 
   const coData = coOptions.map(co => ({ name: co, count: allQuestions.filter(q => q.coMapping === co).length }));
 
+  const suggestions = questionSuggestions[currentUser.subject || ''] || questionSuggestions['Data Structures & Algorithms'] || [];
+
+  const handlePickSuggestion = (moduleId: number, qKey: string) => {
+    setTargetQuestion({ moduleId, qKey });
+    setShowSuggestions(true);
+  };
+
+  const applySuggestion = (text: string, bloomsLevel: string, coMapping: string) => {
+    if (!targetQuestion) return;
+    const { moduleId, qKey } = targetQuestion;
+    const mod = modules.find(m => m.id === moduleId);
+    if (!mod) return;
+    const existing = mod.questions[qKey as keyof typeof mod.questions];
+    updateQuestion(moduleId, qKey, { ...existing, text, bloomsLevel, coMapping });
+    setShowSuggestions(false);
+    setTargetQuestion(null);
+    toast({ title: 'Question Applied', description: 'Suggestion applied successfully.' });
+  };
+
+  const totalMarks = allQuestions.reduce((sum, q) => sum + q.marks, 0);
+
   const handleSubmit = () => {
-    addNotification({ userId: 1, message: `${currentUser.name} has submitted the ${currentUser.subject} question paper.`, date: new Date().toISOString().split('T')[0], read: false });
+    addNotification({ userId: 1, message: `${currentUser.name} has submitted the ${currentUser.subject} question paper.`, date: new Date().toISOString().split('T')[0], read: false, type: 'success' });
     toast({ title: 'Paper Submitted!', description: 'Your question paper has been submitted to the Controller for review.' });
   };
 
   return (
-    <div>
-      <h1 className="font-serif text-2xl font-bold text-foreground mb-6">Create Question Paper</h1>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-foreground">Create Question Paper</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {isInternal ? 'Internal Assessment — 40 Marks' : 'End Semester Exam — 100 Marks'} • {currentUser.subject}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className={`text-xs px-3 py-1.5 rounded-full font-medium ${totalMarks === maxMarks ? 'bg-success/15 text-success' : totalMarks > maxMarks ? 'bg-destructive/15 text-destructive' : 'bg-warning/15 text-warning'}`}>
+            Total: {totalMarks}/{maxMarks} Marks
+          </span>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Left — Paper Editor */}
         <div className="xl:col-span-2 space-y-4">
           {/* Paper header */}
-          <div className="bg-card border rounded-lg p-5 text-center">
+          <div className="bg-card border rounded-xl p-5 text-center">
             <p className="font-serif text-lg font-bold">AMC Engineering College, Bengaluru</p>
-            <p className="text-sm text-muted-foreground">Department of CSE (AI & ML)</p>
-            <p className="text-sm font-medium mt-1">End Semester Examination — 3rd Semester — 2024-25</p>
-            <div className="flex justify-between text-sm mt-2 px-8">
+            <p className="text-xs text-muted-foreground">Department of CSE (AI & ML)</p>
+            <p className="text-sm font-medium mt-1">
+              {isInternal ? 'Internal Assessment' : 'End Semester Examination'} — {currentAssignment?.semester || '3rd Semester'} — 2024-25
+            </p>
+            <div className="flex justify-between text-xs mt-2 px-8">
               <span>Subject: <strong>{currentUser.subject}</strong></span>
               <span>Code: <strong>{currentUser.subjectCode}</strong></span>
             </div>
-            <div className="flex justify-between text-sm px-8">
-              <span>Max Marks: <strong>100</strong></span>
-              <span>Time: <strong>3 Hours</strong></span>
+            <div className="flex justify-between text-xs px-8">
+              <span>Max Marks: <strong>{maxMarks}</strong></span>
+              <span>Time: <strong>{examTime}</strong></span>
             </div>
           </div>
 
-          {/* Module sections */}
-          {modules.map(m => (
-            <div key={m.id} className="bg-card border rounded-lg p-5">
-              <h3 className="font-serif text-base font-bold mb-3 text-primary">MODULE {m.id} — {m.title}</h3>
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">Q.{m.id * 2 - 1}a)</p>
-                <QuestionRow q={m.questions.q1a} onChange={q => updateQuestion(m.id, 'q1a', q)} />
-                <p className="text-xs font-medium text-muted-foreground">Q.{m.id * 2 - 1}b)</p>
-                <QuestionRow q={m.questions.q1b} onChange={q => updateQuestion(m.id, 'q1b', q)} />
+          {/* Module sections based on exam type */}
+          {isInternal ? (
+            // 40 Marks Internal: Q1abc OR Q2abc, Q3abc OR Q4abc
+            internalModules.map((m, mi) => (
+              <div key={m.id} className="bg-card border rounded-xl p-5">
+                <h3 className="font-serif text-sm font-bold mb-3 text-primary flex items-center gap-2">
+                  <BookOpen className="h-4 w-4" /> MODULE {m.id} — {m.title}
+                </h3>
+                <p className="text-[10px] text-muted-foreground mb-3">Each question: 10 marks (a: 4M, b: 3M, c: 3M)</p>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-foreground">Q.{mi * 2 + 1}</p>
+                  <InternalQuestionRow q={m.questions.q1.a} onChange={q => updateInternalQuestion(m.id, 'q1', 'a', q)} label={`${mi * 2 + 1}a)`} />
+                  <InternalQuestionRow q={m.questions.q1.b} onChange={q => updateInternalQuestion(m.id, 'q1', 'b', q)} label={`${mi * 2 + 1}b)`} />
+                  <InternalQuestionRow q={m.questions.q1.c} onChange={q => updateInternalQuestion(m.id, 'q1', 'c', q)} label={`${mi * 2 + 1}c)`} />
 
-                <div className="text-center py-2">
-                  <span className="text-xs font-bold text-muted-foreground bg-secondary px-4 py-1 rounded-full">— OR —</span>
+                  <div className="text-center py-2">
+                    <span className="text-xs font-bold text-muted-foreground bg-secondary px-4 py-1 rounded-full">— OR —</span>
+                  </div>
+
+                  <p className="text-xs font-semibold text-foreground">Q.{mi * 2 + 2}</p>
+                  <InternalQuestionRow q={m.questions.q2.a} onChange={q => updateInternalQuestion(m.id, 'q2', 'a', q)} label={`${mi * 2 + 2}a)`} />
+                  <InternalQuestionRow q={m.questions.q2.b} onChange={q => updateInternalQuestion(m.id, 'q2', 'b', q)} label={`${mi * 2 + 2}b)`} />
+                  <InternalQuestionRow q={m.questions.q2.c} onChange={q => updateInternalQuestion(m.id, 'q2', 'c', q)} label={`${mi * 2 + 2}c)`} />
                 </div>
-
-                <p className="text-xs font-medium text-muted-foreground">Q.{m.id * 2}a)</p>
-                <QuestionRow q={m.questions.q2a} onChange={q => updateQuestion(m.id, 'q2a', q)} />
-                <p className="text-xs font-medium text-muted-foreground">Q.{m.id * 2}b)</p>
-                <QuestionRow q={m.questions.q2b} onChange={q => updateQuestion(m.id, 'q2b', q)} />
               </div>
-            </div>
-          ))}
+            ))
+          ) : (
+            // 100 Marks End Sem: 5 modules, Q1ab OR Q2ab per module
+            modules.map(m => (
+              <div key={m.id} className="bg-card border rounded-xl p-5">
+                <h3 className="font-serif text-sm font-bold mb-3 text-primary flex items-center gap-2">
+                  <BookOpen className="h-4 w-4" /> MODULE {m.id} — {m.title}
+                </h3>
+                <div className="space-y-2">
+                  <QuestionRow q={m.questions.q1a} onChange={q => updateQuestion(m.id, 'q1a', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q1a')} label={`Q.${m.id * 2 - 1}a) [${m.questions.q1a.marks}M]`} />
+                  <QuestionRow q={m.questions.q1b} onChange={q => updateQuestion(m.id, 'q1b', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q1b')} label={`Q.${m.id * 2 - 1}b) [${m.questions.q1b.marks}M]`} />
+
+                  <div className="text-center py-2">
+                    <span className="text-xs font-bold text-muted-foreground bg-secondary px-4 py-1 rounded-full">— OR —</span>
+                  </div>
+
+                  <QuestionRow q={m.questions.q2a} onChange={q => updateQuestion(m.id, 'q2a', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q2a')} label={`Q.${m.id * 2}a) [${m.questions.q2a.marks}M]`} />
+                  <QuestionRow q={m.questions.q2b} onChange={q => updateQuestion(m.id, 'q2b', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q2b')} label={`Q.${m.id * 2}b) [${m.questions.q2b.marks}M]`} />
+                </div>
+              </div>
+            ))
+          )}
 
           {/* Weightage Summary */}
-          <div className="bg-card border rounded-lg p-5">
-            <h3 className="font-serif text-base font-bold mb-3">Difficulty Weightage</h3>
+          <div className="bg-card border rounded-xl p-5">
+            <h3 className="font-serif text-sm font-bold mb-3">Difficulty Weightage</h3>
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center">
                 <div className="text-2xl font-bold text-success">{easyPct}%</div>
-                <p className="text-xs text-muted-foreground">Easy (L1+L2)</p>
-                <p className={`text-xs font-medium ${Math.abs(easyPct - 35) <= 10 ? 'text-success' : 'text-destructive'}`}>Target: 35%</p>
+                <p className="text-[10px] text-muted-foreground">Easy (L1+L2)</p>
+                <p className={`text-[10px] font-medium ${Math.abs(easyPct - 35) <= 10 ? 'text-success' : 'text-destructive'}`}>Target: 35%</p>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-warning">{mediumPct}%</div>
-                <p className="text-xs text-muted-foreground">Medium (L3+L4)</p>
-                <p className={`text-xs font-medium ${Math.abs(mediumPct - 40) <= 10 ? 'text-success' : 'text-destructive'}`}>Target: 40%</p>
+                <p className="text-[10px] text-muted-foreground">Medium (L3+L4)</p>
+                <p className={`text-[10px] font-medium ${Math.abs(mediumPct - 40) <= 10 ? 'text-success' : 'text-destructive'}`}>Target: 40%</p>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-destructive">{hardPct}%</div>
-                <p className="text-xs text-muted-foreground">Hard (L5+L6)</p>
-                <p className={`text-xs font-medium ${Math.abs(hardPct - 25) <= 10 ? 'text-success' : 'text-destructive'}`}>Target: 25%</p>
+                <p className="text-[10px] text-muted-foreground">Hard (L5+L6)</p>
+                <p className={`text-[10px] font-medium ${Math.abs(hardPct - 25) <= 10 ? 'text-success' : 'text-destructive'}`}>Target: 25%</p>
               </div>
             </div>
-            <div className="flex gap-1 mt-3 h-4 rounded overflow-hidden">
-              <div className="bg-success" style={{ width: `${easyPct}%` }} />
+            <div className="flex gap-0.5 mt-3 h-3 rounded-full overflow-hidden">
+              <div className="bg-success rounded-l-full" style={{ width: `${easyPct}%` }} />
               <div className="bg-warning" style={{ width: `${mediumPct}%` }} />
-              <div className="bg-destructive" style={{ width: `${hardPct}%` }} />
+              <div className="bg-destructive rounded-r-full" style={{ width: `${hardPct}%` }} />
             </div>
           </div>
 
           <div className="flex gap-3">
-            <Button variant="outline" onClick={() => toast({ title: 'Draft Saved', description: 'Your paper draft has been saved.' })}>
+            <Button variant="outline" className="h-10" onClick={() => toast({ title: 'Draft Saved', description: 'Your paper draft has been saved.' })}>
               <Save className="h-4 w-4 mr-1" /> Save Draft
             </Button>
-            <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold" onClick={handleSubmit}>
+            <Button className="h-10 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold" onClick={handleSubmit}>
               Submit to Controller
             </Button>
           </div>
@@ -149,8 +259,8 @@ export default function CreatePaper() {
 
         {/* Right — AI Panel */}
         <div className="space-y-4">
-          <div className="bg-card border rounded-lg p-5">
-            <h3 className="font-serif text-base font-bold mb-3 flex items-center gap-2">
+          <div className="bg-card border rounded-xl p-5">
+            <h3 className="font-serif text-sm font-bold mb-3 flex items-center gap-2">
               <Bot className="h-5 w-5 text-accent" /> AI Paper Analysis
             </h3>
 
@@ -158,16 +268,16 @@ export default function CreatePaper() {
               <div className="border rounded-lg p-3 bg-success/5 border-success/20">
                 <div className="flex items-center gap-2 mb-1">
                   <CheckCircle className="h-4 w-4 text-success" />
-                  <span className="text-xs font-medium text-success">Suggestion 1</span>
+                  <span className="text-[10px] font-medium text-success">Suggestion 1</span>
                 </div>
                 <p className="text-xs text-foreground">Consider replacing Q3b with an application-level (L3) question on Binary Trees to balance difficulty.</p>
-                <p className="text-xs text-muted-foreground mt-1">Weightage Impact: +5% Medium</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Weightage Impact: +5% Medium</p>
               </div>
 
               <div className="border rounded-lg p-3 bg-warning/5 border-warning/20">
                 <div className="flex items-center gap-2 mb-1">
                   <AlertTriangle className="h-4 w-4 text-warning" />
-                  <span className="text-xs font-medium text-warning">Suggestion 2</span>
+                  <span className="text-[10px] font-medium text-warning">Suggestion 2</span>
                 </div>
                 <p className="text-xs text-foreground">Current paper has {easyPct}% Easy questions. VTU guidelines recommend max 35% Easy.</p>
               </div>
@@ -175,27 +285,92 @@ export default function CreatePaper() {
               <div className="border rounded-lg p-3 bg-accent/5 border-accent/20">
                 <div className="flex items-center gap-2 mb-1">
                   <Lightbulb className="h-4 w-4 text-accent" />
-                  <span className="text-xs font-medium text-accent">Suggestion 3</span>
+                  <span className="text-[10px] font-medium text-accent">Suggestion 3</span>
                 </div>
                 <p className="text-xs text-foreground">Previous year 2023 paper had similar Q2a. Consider a different question to avoid repetition.</p>
+              </div>
+
+              <div className="border rounded-lg p-3 bg-primary/5 border-primary/20">
+                <div className="flex items-center gap-2 mb-1">
+                  <Zap className="h-4 w-4 text-primary" />
+                  <span className="text-[10px] font-medium text-primary">Auto-Balance</span>
+                </div>
+                <p className="text-xs text-foreground">
+                  {isInternal 
+                    ? `Total marks configured: ${totalMarks}/40. ${totalMarks === 40 ? '✅ Correct' : '⚠️ Adjust marks to reach 40.'}`
+                    : `Total marks configured: ${totalMarks}/100. ${totalMarks === 100 ? '✅ Correct' : '⚠️ Adjust marks to reach 100.'}`
+                  }
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-card border rounded-lg p-5">
+          {/* Question Bank Quick Access */}
+          <div className="bg-card border rounded-xl p-5">
+            <h3 className="font-serif text-sm font-bold mb-3 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-accent" /> Question Bank
+            </h3>
+            <p className="text-xs text-muted-foreground mb-3">AI-curated questions for {currentUser.subject}</p>
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {suggestions.slice(0, 5).map(s => (
+                <div key={s.id} className="text-xs p-2 bg-secondary/20 rounded-lg">
+                  <p className="text-foreground">{s.text}</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${getDifficulty(s.bloomsLevel).color}`}>{s.bloomsLevel}</span>
+                    <span className="text-[10px] text-muted-foreground">{s.coMapping}</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${s.source === 'ai_suggested' ? 'bg-accent/10 text-accent' : s.source === 'previous_year' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'}`}>
+                      {s.source === 'ai_suggested' ? '🤖 AI' : s.source === 'previous_year' ? '📄 Prev Year' : '📚 Syllabus'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-card border rounded-xl p-5">
             <h3 className="font-serif text-sm font-bold mb-3">CO Coverage</h3>
             <ResponsiveContainer width="100%" height={180}>
               <BarChart data={coData}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
                 <Tooltip />
-                <Bar dataKey="count" fill="hsl(38, 78%, 52%)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="count" fill="hsl(38, 78%, 52%)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
       </div>
+
+      {/* Question Suggestion Picker Dialog */}
+      <Dialog open={showSuggestions} onOpenChange={setShowSuggestions}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-serif flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-accent" /> Pick a Question
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-xs text-muted-foreground">Select from AI-suggested, previous year, or syllabus-based questions:</p>
+          <div className="space-y-2 max-h-96 overflow-y-auto mt-2">
+            {suggestions.map(s => (
+              <button
+                key={s.id}
+                onClick={() => applySuggestion(s.text, s.bloomsLevel, s.coMapping)}
+                className="w-full text-left p-3 bg-secondary/20 rounded-lg hover:bg-secondary/40 transition-colors border border-transparent hover:border-accent"
+              >
+                <p className="text-xs text-foreground">{s.text}</p>
+                <div className="flex items-center gap-2 mt-1.5">
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded ${getDifficulty(s.bloomsLevel).color}`}>{s.bloomsLevel} ({bloomsLabels[s.bloomsLevel]})</span>
+                  <span className="text-[10px] text-muted-foreground">{s.coMapping}</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded ${s.source === 'ai_suggested' ? 'bg-accent/10 text-accent' : s.source === 'previous_year' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'}`}>
+                    {s.source === 'ai_suggested' ? '🤖 AI Suggested' : s.source === 'previous_year' ? '📄 Previous Year' : '📚 Syllabus Based'}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

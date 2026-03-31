@@ -8,13 +8,13 @@ interface StatCardProps {
 }
 
 export const StatCard = ({ title, value, icon: Icon, color = 'text-accent' }: StatCardProps) => (
-  <div className="bg-card rounded-lg border shadow-sm p-5 flex items-center gap-4">
-    <div className={`p-3 rounded-lg bg-accent/10 ${color}`}>
-      <Icon className="h-6 w-6" />
+  <div className="bg-card rounded-xl border p-4 flex items-center gap-3 hover:shadow-md transition-shadow">
+    <div className={`p-2.5 rounded-xl bg-accent/10 ${color}`}>
+      <Icon className="h-5 w-5" />
     </div>
     <div>
-      <p className="text-sm text-muted-foreground">{title}</p>
-      <p className="text-2xl font-bold text-foreground font-serif">{value}</p>
+      <p className="text-xs text-muted-foreground">{title}</p>
+      <p className="text-xl font-bold text-foreground font-serif">{value}</p>
     </div>
   </div>
 );
