@@ -7,6 +7,11 @@ export interface User {
   title?: string;
   subject?: string;
   subjectCode?: string;
+  email?: string;
+  phone?: string;
+  qualification?: string;
+  experience?: string;
+  joinDate?: string;
 }
 
 export interface Assignment {
@@ -22,6 +27,9 @@ export interface Assignment {
   assignedDate: string;
   instructions?: string;
   revisionComment?: string;
+  syllabusFileName?: string;
+  prevPaperFileName?: string;
+  assignedBy?: string;
 }
 
 export interface Notification {
@@ -30,6 +38,7 @@ export interface Notification {
   message: string;
   date: string;
   read: boolean;
+  type?: 'info' | 'success' | 'warning' | 'error';
 }
 
 export interface QuestionItem {
@@ -38,6 +47,14 @@ export interface QuestionItem {
   marks: number;
   bloomsLevel: string;
   coMapping: string;
+}
+
+export interface QuestionOption {
+  id: string;
+  text: string;
+  bloomsLevel: string;
+  coMapping: string;
+  source: 'previous_year' | 'ai_suggested' | 'syllabus_based' | 'custom';
 }
 
 export interface ModuleData {
@@ -51,32 +68,77 @@ export interface ModuleData {
   };
 }
 
+// 40-marks internal format: 1abc OR 2abc, 3abc OR 4abc (2 modules, 4 questions)
+export interface InternalQuestionItem {
+  id: string;
+  text: string;
+  marks: number;
+  bloomsLevel: string;
+  coMapping: string;
+  part: 'a' | 'b' | 'c';
+}
+
+export interface InternalModuleData {
+  id: number;
+  title: string;
+  questions: {
+    q1: { a: InternalQuestionItem; b: InternalQuestionItem; c: InternalQuestionItem };
+    q2: { a: InternalQuestionItem; b: InternalQuestionItem; c: InternalQuestionItem };
+  };
+}
+
 export const users: User[] = [
-  { id: 1, username: 'controller', password: 'amcec@2024', role: 'controller', name: 'Dr. Nandeeswar S B', title: 'Controller of Examinations' },
-  { id: 2, username: 'swati', password: 'faculty@123', role: 'faculty', name: 'Prof. Swati', subject: 'Data Structures & Algorithms', subjectCode: '21CS32' },
-  { id: 3, username: 'ramakrishna', password: 'faculty@123', role: 'faculty', name: 'Prof. Ram Krishna', subject: 'Database Management Systems', subjectCode: '21CS42' },
-  { id: 4, username: 'kavya', password: 'faculty@123', role: 'faculty', name: 'Prof. Kavya', subject: 'Machine Learning', subjectCode: '21CS52' },
-  { id: 5, username: 'srinivas', password: 'faculty@123', role: 'faculty', name: 'Prof. Srinivas', subject: 'Computer Networks', subjectCode: '21CS44' },
-  { id: 6, username: 'anilkumar', password: 'faculty@123', role: 'faculty', name: 'Prof. Anil Kumar', subject: 'Operating Systems', subjectCode: '21CS43' },
-  { id: 7, username: 'ramani', password: 'faculty@123', role: 'faculty', name: 'Prof. Ramani', subject: 'Engineering Mathematics', subjectCode: '21MAT31' },
+  { id: 1, username: 'controller', password: 'amcec@2024', role: 'controller', name: 'Dr. Nandeeswar S B', title: 'Controller of Examinations', email: 'nandeeswar@amcec.edu.in', phone: '+91 98765 43210', qualification: 'Ph.D. in Computer Science', experience: '15+ years' },
+  { id: 2, username: 'swati', password: 'faculty@123', role: 'faculty', name: 'Prof. Swati', subject: 'Data Structures & Algorithms', subjectCode: '21CS32', email: 'swati@amcec.edu.in', phone: '+91 98765 11111', qualification: 'M.Tech in CSE', experience: '8 years', joinDate: '2017-06-15' },
+  { id: 3, username: 'ramakrishna', password: 'faculty@123', role: 'faculty', name: 'Prof. Ram Krishna', subject: 'Database Management Systems', subjectCode: '21CS42', email: 'ramkrishna@amcec.edu.in', phone: '+91 98765 22222', qualification: 'M.Tech in CSE', experience: '10 years', joinDate: '2015-08-01' },
+  { id: 4, username: 'kavya', password: 'faculty@123', role: 'faculty', name: 'Prof. Kavya', subject: 'Machine Learning', subjectCode: '21CS52', email: 'kavya@amcec.edu.in', phone: '+91 98765 33333', qualification: 'Ph.D. in AI & ML', experience: '6 years', joinDate: '2019-01-10' },
+  { id: 5, username: 'srinivas', password: 'faculty@123', role: 'faculty', name: 'Prof. Srinivas', subject: 'Computer Networks', subjectCode: '21CS44', email: 'srinivas@amcec.edu.in', phone: '+91 98765 44444', qualification: 'M.Tech in Networks', experience: '12 years', joinDate: '2013-07-20' },
+  { id: 6, username: 'anilkumar', password: 'faculty@123', role: 'faculty', name: 'Prof. Anil Kumar', subject: 'Operating Systems', subjectCode: '21CS43', email: 'anilkumar@amcec.edu.in', phone: '+91 98765 55555', qualification: 'M.Tech in CSE', experience: '9 years', joinDate: '2016-06-01' },
+  { id: 7, username: 'ramani', password: 'faculty@123', role: 'faculty', name: 'Prof. Ramani', subject: 'Engineering Mathematics', subjectCode: '21MAT31', email: 'ramani@amcec.edu.in', phone: '+91 98765 66666', qualification: 'Ph.D. in Mathematics', experience: '14 years', joinDate: '2011-03-15' },
 ];
 
 export const initialAssignments: Assignment[] = [
-  { id: 1, facultyId: 2, subject: 'Data Structures & Algorithms', subjectCode: '21CS32', examType: 'Internal Assessment (40 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-03-30', status: 'Submitted', assignedDate: '2025-03-10', instructions: 'Follow VTU format. Cover modules 1 and 2.' },
-  { id: 2, facultyId: 3, subject: 'Database Management Systems', subjectCode: '21CS42', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-05', status: 'Pending', assignedDate: '2025-03-12', instructions: 'Include ER diagram questions.' },
-  { id: 3, facultyId: 4, subject: 'Machine Learning', subjectCode: '21CS52', examType: 'End Semester Exam (100 Marks)', semester: '5th Semester', scheme: '2022 Scheme', dueDate: '2025-04-05', status: 'Revision Required', assignedDate: '2025-03-12', instructions: 'Focus on supervised learning topics.', revisionComment: 'Please add more L3 application-level questions on regression.' },
-  { id: 4, facultyId: 5, subject: 'Computer Networks', subjectCode: '21CS44', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-10', status: 'Pending', assignedDate: '2025-03-15' },
-  { id: 5, facultyId: 6, subject: 'Operating Systems', subjectCode: '21CS43', examType: 'Internal Assessment (40 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-08', status: 'Approved', assignedDate: '2025-03-08' },
-  { id: 6, facultyId: 7, subject: 'Engineering Mathematics', subjectCode: '21MAT31', examType: 'End Semester Exam (100 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-04-12', status: 'Approved', assignedDate: '2025-03-05' },
+  { id: 1, facultyId: 2, subject: 'Data Structures & Algorithms', subjectCode: '21CS32', examType: 'Internal Assessment (40 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-03-30', status: 'Submitted', assignedDate: '2025-03-10', instructions: 'Follow VTU format. Cover modules 1 and 2.', syllabusFileName: 'DSA_Syllabus_2021.pdf', assignedBy: 'Dr. Nandeeswar S B' },
+  { id: 2, facultyId: 3, subject: 'Database Management Systems', subjectCode: '21CS42', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-05', status: 'Pending', assignedDate: '2025-03-12', instructions: 'Include ER diagram questions.', syllabusFileName: 'DBMS_Syllabus_2021.pdf', prevPaperFileName: 'DBMS_PrevYear_2024.pdf', assignedBy: 'Dr. Nandeeswar S B' },
+  { id: 3, facultyId: 4, subject: 'Machine Learning', subjectCode: '21CS52', examType: 'End Semester Exam (100 Marks)', semester: '5th Semester', scheme: '2022 Scheme', dueDate: '2025-04-05', status: 'Revision Required', assignedDate: '2025-03-12', instructions: 'Focus on supervised learning topics.', revisionComment: 'Please add more L3 application-level questions on regression.', assignedBy: 'Dr. Nandeeswar S B' },
+  { id: 4, facultyId: 5, subject: 'Computer Networks', subjectCode: '21CS44', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-10', status: 'Pending', assignedDate: '2025-03-15', assignedBy: 'Dr. Nandeeswar S B' },
+  { id: 5, facultyId: 6, subject: 'Operating Systems', subjectCode: '21CS43', examType: 'Internal Assessment (40 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-08', status: 'Approved', assignedDate: '2025-03-08', assignedBy: 'Dr. Nandeeswar S B' },
+  { id: 6, facultyId: 7, subject: 'Engineering Mathematics', subjectCode: '21MAT31', examType: 'End Semester Exam (100 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-04-12', status: 'Approved', assignedDate: '2025-03-05', syllabusFileName: 'Math_Syllabus_2021.pdf', assignedBy: 'Dr. Nandeeswar S B' },
 ];
 
 export const initialNotifications: Notification[] = [
-  { id: 1, userId: 2, message: 'New assignment: Data Structures — Internal Exam — Due: 30 March 2025', date: '2025-03-10', read: false },
-  { id: 2, userId: 4, message: 'Controller requested revision on your ML paper: Please add more L3 questions.', date: '2025-03-20', read: false },
-  { id: 3, userId: 1, message: 'Prof. Swati has submitted the Data Structures question paper.', date: '2025-03-18', read: false },
-  { id: 4, userId: 1, message: "Prof. Kavya's ML paper is pending review — due in 2 days.", date: '2025-03-19', read: true },
-  { id: 5, userId: 1, message: 'Prof. Anil Kumar\'s OS paper has been approved.', date: '2025-03-16', read: true },
+  { id: 1, userId: 2, message: 'New assignment: Data Structures — Internal Exam — Due: 30 March 2025', date: '2025-03-10', read: false, type: 'info' },
+  { id: 2, userId: 4, message: 'Controller requested revision on your ML paper: Please add more L3 questions.', date: '2025-03-20', read: false, type: 'warning' },
+  { id: 3, userId: 1, message: 'Prof. Swati has submitted the Data Structures question paper.', date: '2025-03-18', read: false, type: 'success' },
+  { id: 4, userId: 1, message: "Prof. Kavya's ML paper is pending review — due in 2 days.", date: '2025-03-19', read: true, type: 'warning' },
+  { id: 5, userId: 1, message: 'Prof. Anil Kumar\'s OS paper has been approved.', date: '2025-03-16', read: true, type: 'success' },
 ];
+
+// Question bank / suggestions for AI-powered selection
+export const questionSuggestions: Record<string, QuestionOption[]> = {
+  'Data Structures & Algorithms': [
+    { id: 'qs1', text: 'Explain the concept of recursion with a suitable example.', bloomsLevel: 'L2', coMapping: 'CO1', source: 'syllabus_based' },
+    { id: 'qs2', text: 'Write a program to implement binary search using recursion.', bloomsLevel: 'L3', coMapping: 'CO2', source: 'previous_year' },
+    { id: 'qs3', text: 'Compare and contrast stack and queue data structures.', bloomsLevel: 'L4', coMapping: 'CO1', source: 'ai_suggested' },
+    { id: 'qs4', text: 'Implement a priority queue using a min-heap.', bloomsLevel: 'L3', coMapping: 'CO3', source: 'ai_suggested' },
+    { id: 'qs5', text: 'Analyze the time complexity of quicksort in best, average, and worst cases.', bloomsLevel: 'L4', coMapping: 'CO4', source: 'previous_year' },
+    { id: 'qs6', text: 'Design an algorithm to detect cycle in a linked list.', bloomsLevel: 'L5', coMapping: 'CO2', source: 'ai_suggested' },
+    { id: 'qs7', text: 'Evaluate different collision resolution techniques in hashing.', bloomsLevel: 'L5', coMapping: 'CO5', source: 'syllabus_based' },
+    { id: 'qs8', text: 'Define and explain different types of trees with examples.', bloomsLevel: 'L1', coMapping: 'CO3', source: 'syllabus_based' },
+  ],
+  'Database Management Systems': [
+    { id: 'qs9', text: 'Explain the ACID properties of a transaction with examples.', bloomsLevel: 'L2', coMapping: 'CO1', source: 'syllabus_based' },
+    { id: 'qs10', text: 'Design an ER diagram for a university management system.', bloomsLevel: 'L5', coMapping: 'CO2', source: 'ai_suggested' },
+    { id: 'qs11', text: 'Write SQL queries for join operations with examples.', bloomsLevel: 'L3', coMapping: 'CO3', source: 'previous_year' },
+    { id: 'qs12', text: 'Explain normalization forms (1NF to BCNF) with examples.', bloomsLevel: 'L2', coMapping: 'CO4', source: 'syllabus_based' },
+  ],
+  'Machine Learning': [
+    { id: 'qs13', text: 'Explain the bias-variance tradeoff in machine learning.', bloomsLevel: 'L2', coMapping: 'CO1', source: 'syllabus_based' },
+    { id: 'qs14', text: 'Implement linear regression using gradient descent.', bloomsLevel: 'L3', coMapping: 'CO2', source: 'ai_suggested' },
+    { id: 'qs15', text: 'Compare SVM and Random Forest classifiers.', bloomsLevel: 'L4', coMapping: 'CO3', source: 'previous_year' },
+    { id: 'qs16', text: 'Design a neural network architecture for image classification.', bloomsLevel: 'L6', coMapping: 'CO5', source: 'ai_suggested' },
+  ],
+};
 
 export const sampleModules: ModuleData[] = [
   {
@@ -122,6 +184,39 @@ export const sampleModules: ModuleData[] = [
       q1b: { id: 'm5q1b', text: 'Sort the array [38, 27, 43, 3, 9, 82, 10] using merge sort. Show all intermediate steps.', marks: 10, bloomsLevel: 'L3', coMapping: 'CO5' },
       q2a: { id: 'm5q2a', text: 'Explain hash functions and collision resolution techniques.', marks: 5, bloomsLevel: 'L2', coMapping: 'CO5' },
       q2b: { id: 'm5q2b', text: 'Create a hash table of size 10 using chaining for the keys: 12, 22, 32, 42, 52, 15, 25. Analyze the load factor.', marks: 10, bloomsLevel: 'L6', coMapping: 'CO5' },
+    }
+  },
+];
+
+export const sampleInternalModules: InternalModuleData[] = [
+  {
+    id: 1, title: 'Introduction to Data Structures',
+    questions: {
+      q1: {
+        a: { id: 'i1q1a', text: 'Define abstract data types with examples.', marks: 4, bloomsLevel: 'L1', coMapping: 'CO1', part: 'a' },
+        b: { id: 'i1q1b', text: 'Explain the operations on stack with suitable examples.', marks: 3, bloomsLevel: 'L2', coMapping: 'CO1', part: 'b' },
+        c: { id: 'i1q1c', text: 'Write an algorithm for infix to postfix conversion.', marks: 3, bloomsLevel: 'L3', coMapping: 'CO1', part: 'c' },
+      },
+      q2: {
+        a: { id: 'i1q2a', text: 'Differentiate between linear and non-linear data structures.', marks: 4, bloomsLevel: 'L2', coMapping: 'CO1', part: 'a' },
+        b: { id: 'i1q2b', text: 'Implement a queue using two stacks.', marks: 3, bloomsLevel: 'L3', coMapping: 'CO1', part: 'b' },
+        c: { id: 'i1q2c', text: 'Evaluate the postfix expression: 6 2 3 + - 3 8 2 / + * 2 ↑ 3 +', marks: 3, bloomsLevel: 'L5', coMapping: 'CO2', part: 'c' },
+      },
+    }
+  },
+  {
+    id: 2, title: 'Linked Lists',
+    questions: {
+      q1: {
+        a: { id: 'i2q1a', text: 'List the advantages of linked list over arrays.', marks: 4, bloomsLevel: 'L1', coMapping: 'CO2', part: 'a' },
+        b: { id: 'i2q1b', text: 'Write a function to insert a node at the end of a singly linked list.', marks: 3, bloomsLevel: 'L3', coMapping: 'CO2', part: 'b' },
+        c: { id: 'i2q1c', text: 'Explain the concept of doubly linked list with a diagram.', marks: 3, bloomsLevel: 'L2', coMapping: 'CO2', part: 'c' },
+      },
+      q2: {
+        a: { id: 'i2q2a', text: 'Define circular linked list and state its applications.', marks: 4, bloomsLevel: 'L1', coMapping: 'CO2', part: 'a' },
+        b: { id: 'i2q2b', text: 'Write a function to reverse a singly linked list.', marks: 3, bloomsLevel: 'L3', coMapping: 'CO2', part: 'b' },
+        c: { id: 'i2q2c', text: 'Compare singly, doubly and circular linked lists in terms of time complexity.', marks: 3, bloomsLevel: 'L4', coMapping: 'CO3', part: 'c' },
+      },
     }
   },
 ];
