@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Shield, GraduationCap, Lock, User } from 'lucide-react';
+import { Shield, GraduationCap, Lock, User, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,67 +28,79 @@ const LoginPage = () => {
     }
   };
 
+  const handleDemoLogin = (demoRole: 'controller' | 'faculty') => {
+    const u = demoRole === 'controller' ? 'controller' : 'swati';
+    const p = demoRole === 'controller' ? 'amcec@2024' : 'faculty@123';
+    const success = login(u, p, demoRole);
+    if (success) {
+      toast({ title: 'Demo Login', description: `Logged in as ${demoRole === 'controller' ? 'Dr. Nandeeswar S B' : 'Prof. Swati'}` });
+      navigate(demoRole === 'controller' ? '/controller/dashboard' : '/faculty/dashboard');
+    }
+  };
+
   return (
     <div className="min-h-screen flex bg-background">
-      {/* Left panel - branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-primary relative overflow-hidden flex-col items-center justify-center p-12">
-        {/* Subtle pattern */}
-        <div className="absolute inset-0 opacity-[0.04]">
-          <div className="absolute top-10 left-10 w-64 h-64 border border-accent rounded-full" />
-          <div className="absolute bottom-20 right-10 w-96 h-96 border border-accent rounded-full" />
-          <div className="absolute top-1/2 left-1/2 w-48 h-48 border border-accent/50 rotate-45" />
+      {/* Left panel */}
+      <div className="hidden lg:flex lg:w-[45%] bg-primary relative overflow-hidden flex-col items-center justify-center p-12">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-10 left-10 w-64 h-64 border border-white/[0.03] rounded-full" />
+          <div className="absolute bottom-20 right-10 w-96 h-96 border border-white/[0.03] rounded-full" />
         </div>
 
-        <div className="relative z-10 text-center max-w-md">
-          <img src={amcecLogo} alt="AMCEC Logo" className="h-24 w-24 object-contain mx-auto mb-6" />
-          <h1 className="font-serif text-3xl font-bold text-primary-foreground mb-2">QPSet</h1>
-          <p className="text-primary-foreground/80 text-lg mb-1">Question Paper Management System</p>
-          <div className="w-16 h-0.5 bg-accent mx-auto my-4" />
-          <p className="text-primary-foreground/60 text-sm">AMC Engineering College, Bengaluru</p>
-          <p className="text-primary-foreground/50 text-xs mt-1">Department of CSE (AI & ML)</p>
-          <p className="text-primary-foreground/40 text-xs mt-1">Affiliated to VTU | Autonomous Institution</p>
+        <div className="relative z-10 text-center max-w-sm">
+          <img src={amcecLogo} alt="AMCEC Logo" className="h-20 w-20 object-contain mx-auto mb-5" />
+          <h1 className="font-serif text-3xl font-bold text-white mb-1">QPSet</h1>
+          <p className="text-white/70 text-base mb-1">Question Paper Management System</p>
+          <div className="w-10 h-0.5 bg-accent mx-auto my-4" />
+          <p className="text-white/50 text-sm">AMC Engineering College, Bengaluru</p>
+          <p className="text-white/35 text-xs mt-0.5">Department of CSE (AI & ML)</p>
+          <p className="text-white/25 text-[10px] mt-0.5">Affiliated to VTU | Autonomous Institution</p>
 
-          {/* Controller info card */}
-          <div className="mt-10 bg-primary-foreground/[0.06] backdrop-blur rounded-xl p-5 border border-primary-foreground/10">
+          <div className="mt-8 bg-white/[0.06] backdrop-blur rounded-xl p-5 border border-white/[0.08]">
             <img src={controllerPhoto} alt="Dr. Nandeeswar S B" className="h-20 w-20 rounded-full object-cover mx-auto mb-3 border-2 border-accent" />
-            <p className="text-primary-foreground font-semibold text-sm">Dr. Nandeeswar S B</p>
-            <p className="text-primary-foreground/60 text-xs">Controller of Examinations</p>
-            <p className="text-primary-foreground/40 text-[10px] mt-1">AMC Engineering College</p>
+            <p className="text-white font-semibold text-sm">Dr. Nandeeswar S B</p>
+            <p className="text-white/50 text-xs">Controller of Examinations</p>
+            <p className="text-white/30 text-[10px] mt-0.5">AMC Engineering College</p>
           </div>
         </div>
 
-        <p className="absolute bottom-4 text-primary-foreground/30 text-[10px]">
+        <p className="absolute bottom-4 text-white/20 text-[10px]">
           © 2025 AMCEC | QPSet v1.0
         </p>
       </div>
 
-      {/* Right panel - login form */}
+      {/* Right panel */}
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md">
+          {/* Back button */}
+          <button onClick={() => navigate('/')} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
+            <ArrowLeft className="h-4 w-4" /> Back
+          </button>
+
           {/* Mobile logo */}
           <div className="lg:hidden text-center mb-8">
-            <img src={amcecLogo} alt="AMCEC Logo" className="h-16 w-16 object-contain mx-auto mb-3" />
+            <img src={amcecLogo} alt="AMCEC Logo" className="h-14 w-14 object-contain mx-auto mb-2" />
             <h1 className="font-serif text-2xl font-bold text-foreground">QPSet</h1>
             <p className="text-sm text-muted-foreground">Question Paper Management System</p>
           </div>
 
-          <div className="mb-8">
+          <div className="mb-6">
             <h2 className="font-serif text-2xl font-bold text-foreground">Welcome back</h2>
             <p className="text-muted-foreground text-sm mt-1">Sign in to your account to continue</p>
           </div>
 
           {/* Role toggle */}
-          <div className="grid grid-cols-2 gap-3 mb-6">
+          <div className="grid grid-cols-2 gap-3 mb-5">
             <button
               type="button"
               onClick={() => setRole('controller')}
               className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
                 role === 'controller'
-                  ? 'border-accent bg-accent/5 shadow-sm'
+                  ? 'border-accent bg-accent/5'
                   : 'border-border hover:border-muted-foreground/30'
               }`}
             >
-              <Shield className={`w-6 h-6 ${role === 'controller' ? 'text-accent' : 'text-muted-foreground'}`} />
+              <Shield className={`w-5 h-5 ${role === 'controller' ? 'text-accent' : 'text-muted-foreground'}`} />
               <span className={`text-sm font-medium ${role === 'controller' ? 'text-foreground' : 'text-muted-foreground'}`}>Controller</span>
             </button>
             <button
@@ -96,16 +108,16 @@ const LoginPage = () => {
               onClick={() => setRole('faculty')}
               className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
                 role === 'faculty'
-                  ? 'border-accent bg-accent/5 shadow-sm'
+                  ? 'border-accent bg-accent/5'
                   : 'border-border hover:border-muted-foreground/30'
               }`}
             >
-              <GraduationCap className={`w-6 h-6 ${role === 'faculty' ? 'text-accent' : 'text-muted-foreground'}`} />
+              <GraduationCap className={`w-5 h-5 ${role === 'faculty' ? 'text-accent' : 'text-muted-foreground'}`} />
               <span className={`text-sm font-medium ${role === 'faculty' ? 'text-foreground' : 'text-muted-foreground'}`}>Faculty</span>
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label htmlFor="username" className="text-sm font-medium">Employee ID / Username</Label>
               <div className="relative mt-1.5">
@@ -125,7 +137,26 @@ const LoginPage = () => {
             </Button>
           </form>
 
-          <p className="text-center text-xs text-muted-foreground mt-8">
+          {/* Demo login buttons */}
+          <div className="mt-5 pt-5 border-t">
+            <p className="text-xs text-muted-foreground text-center mb-3">Quick Demo Access</p>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={() => handleDemoLogin('controller')}
+                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border-2 border-dashed border-primary/30 hover:border-primary/50 hover:bg-primary/5 transition-all text-sm font-medium text-primary"
+              >
+                <Shield className="h-4 w-4" /> Demo Controller
+              </button>
+              <button
+                onClick={() => handleDemoLogin('faculty')}
+                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border-2 border-dashed border-accent/40 hover:border-accent/60 hover:bg-accent/5 transition-all text-sm font-medium text-accent"
+              >
+                <GraduationCap className="h-4 w-4" /> Demo Faculty
+              </button>
+            </div>
+          </div>
+
+          <p className="text-center text-xs text-muted-foreground mt-6">
             © 2025 AMCEC | CSE (AI & ML) Department | QPSet v1.0
           </p>
         </div>

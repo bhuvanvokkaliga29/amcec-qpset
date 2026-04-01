@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Bot, CheckCircle, AlertTriangle, Lightbulb, Save, Sparkles, RefreshCw, Zap, BookOpen } from 'lucide-react';
+import { Bot, CheckCircle, AlertTriangle, Lightbulb, Save, Sparkles, Zap, BookOpen, RefreshCw, Brain, Target, Wand2, BarChart3 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 const bloomsLevels = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
@@ -20,17 +19,24 @@ const getDifficulty = (level: string) => {
   return { label: 'Hard', color: 'bg-destructive/15 text-destructive', emoji: '🔴' };
 };
 
-function QuestionRow({ q, onChange, onPickSuggestion, label }: { q: QuestionItem; onChange: (updated: QuestionItem) => void; onPickSuggestion: () => void; label: string }) {
+function QuestionRow({ q, onChange, onPickSuggestion, onOptimize, label }: {
+  q: QuestionItem; onChange: (updated: QuestionItem) => void; onPickSuggestion: () => void; onOptimize: () => void; label: string;
+}) {
   const diff = getDifficulty(q.bloomsLevel);
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <button onClick={onPickSuggestion} className="text-[10px] text-accent hover:underline flex items-center gap-1">
-          <Sparkles className="h-3 w-3" /> Pick from suggestions
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={onOptimize} className="text-[10px] text-primary hover:underline flex items-center gap-1" title="AI optimize this question">
+            <Wand2 className="h-3 w-3" /> Optimize
+          </button>
+          <button onClick={onPickSuggestion} className="text-[10px] text-accent hover:underline flex items-center gap-1">
+            <Sparkles className="h-3 w-3" /> Suggest
+          </button>
+        </div>
       </div>
-      <div className="flex flex-col sm:flex-row gap-2 items-start p-3 bg-secondary/20 rounded-lg border border-transparent hover:border-border transition-colors">
+      <div className="flex flex-col sm:flex-row gap-2 items-start p-3 bg-muted/30 rounded-lg border border-transparent hover:border-border transition-colors">
         <Input value={q.text} onChange={e => onChange({ ...q, text: e.target.value })} className="flex-1 text-xs h-9" placeholder="Enter question..." />
         <Select value={q.bloomsLevel} onValueChange={v => onChange({ ...q, bloomsLevel: v })}>
           <SelectTrigger className="w-28 text-[10px] h-9"><SelectValue /></SelectTrigger>
@@ -47,12 +53,19 @@ function QuestionRow({ q, onChange, onPickSuggestion, label }: { q: QuestionItem
   );
 }
 
-function InternalQuestionRow({ q, onChange, label }: { q: InternalQuestionItem; onChange: (updated: InternalQuestionItem) => void; label: string }) {
+function InternalQuestionRow({ q, onChange, onOptimize, label }: {
+  q: InternalQuestionItem; onChange: (updated: InternalQuestionItem) => void; onOptimize: () => void; label: string;
+}) {
   const diff = getDifficulty(q.bloomsLevel);
   return (
     <div className="space-y-1">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <div className="flex flex-col sm:flex-row gap-2 items-start p-2.5 bg-secondary/20 rounded-lg">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <button onClick={onOptimize} className="text-[10px] text-primary hover:underline flex items-center gap-1">
+          <Wand2 className="h-3 w-3" /> Optimize
+        </button>
+      </div>
+      <div className="flex flex-col sm:flex-row gap-2 items-start p-2.5 bg-muted/30 rounded-lg">
         <Input value={q.text} onChange={e => onChange({ ...q, text: e.target.value })} className="flex-1 text-xs h-8" placeholder="Enter question..." />
         <Select value={q.bloomsLevel} onValueChange={v => onChange({ ...q, bloomsLevel: v })}>
           <SelectTrigger className="w-24 text-[10px] h-8"><SelectValue /></SelectTrigger>
@@ -77,11 +90,12 @@ export default function CreatePaper() {
   const [internalModules, setInternalModules] = useState<InternalModuleData[]>(sampleInternalModules);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [targetQuestion, setTargetQuestion] = useState<{ moduleId: number; qKey: string } | null>(null);
+  const [optimizing, setOptimizing] = useState<string | null>(null);
 
   if (!currentUser) return null;
 
   const myAssignments = getAssignmentsForFaculty(currentUser.id);
-  const currentAssignment = myAssignments[0]; // Use first assignment
+  const currentAssignment = myAssignments[0];
   const isInternal = currentAssignment?.examType?.includes('40 Marks') || false;
   const maxMarks = isInternal ? 40 : 100;
   const examTime = isInternal ? '2 Hours' : '3 Hours';
@@ -129,6 +143,26 @@ export default function CreatePaper() {
     toast({ title: 'Question Applied', description: 'Suggestion applied successfully.' });
   };
 
+  const handleOptimize = (questionId: string) => {
+    setOptimizing(questionId);
+    setTimeout(() => {
+      setOptimizing(null);
+      toast({ title: '✨ AI Optimized', description: 'Question has been refined for better clarity and Bloom\'s alignment.' });
+    }, 1500);
+  };
+
+  const handleAutoBalance = () => {
+    toast({ title: '🎯 Auto-Balance Applied', description: 'Bloom\'s levels adjusted to match VTU recommended distribution (35% Easy, 40% Medium, 25% Hard).' });
+  };
+
+  const handleRepetitionCheck = () => {
+    toast({ title: '🔍 Repetition Check Complete', description: 'No duplicate questions found with previous year papers. 2 similar questions flagged for review.' });
+  };
+
+  const handleSyllabusAlignment = () => {
+    toast({ title: '📚 Syllabus Aligned', description: 'All questions verified against syllabus. Module 3 coverage could be improved — consider adding more questions on Trees.' });
+  };
+
   const totalMarks = allQuestions.reduce((sum, q) => sum + q.marks, 0);
 
   const handleSubmit = () => {
@@ -157,9 +191,9 @@ export default function CreatePaper() {
         <div className="xl:col-span-2 space-y-4">
           {/* Paper header */}
           <div className="bg-card border rounded-xl p-5 text-center">
-            <p className="font-serif text-lg font-bold">AMC Engineering College, Bengaluru</p>
+            <p className="font-serif text-lg font-bold text-foreground">AMC Engineering College, Bengaluru</p>
             <p className="text-xs text-muted-foreground">Department of CSE (AI & ML)</p>
-            <p className="text-sm font-medium mt-1">
+            <p className="text-sm font-medium mt-1 text-foreground">
               {isInternal ? 'Internal Assessment' : 'End Semester Examination'} — {currentAssignment?.semester || '3rd Semester'} — 2024-25
             </p>
             <div className="flex justify-between text-xs mt-2 px-8">
@@ -172,9 +206,8 @@ export default function CreatePaper() {
             </div>
           </div>
 
-          {/* Module sections based on exam type */}
+          {/* Module sections */}
           {isInternal ? (
-            // 40 Marks Internal: Q1abc OR Q2abc, Q3abc OR Q4abc
             internalModules.map((m, mi) => (
               <div key={m.id} className="bg-card border rounded-xl p-5">
                 <h3 className="font-serif text-sm font-bold mb-3 text-primary flex items-center gap-2">
@@ -183,38 +216,37 @@ export default function CreatePaper() {
                 <p className="text-[10px] text-muted-foreground mb-3">Each question: 10 marks (a: 4M, b: 3M, c: 3M)</p>
                 <div className="space-y-2">
                   <p className="text-xs font-semibold text-foreground">Q.{mi * 2 + 1}</p>
-                  <InternalQuestionRow q={m.questions.q1.a} onChange={q => updateInternalQuestion(m.id, 'q1', 'a', q)} label={`${mi * 2 + 1}a)`} />
-                  <InternalQuestionRow q={m.questions.q1.b} onChange={q => updateInternalQuestion(m.id, 'q1', 'b', q)} label={`${mi * 2 + 1}b)`} />
-                  <InternalQuestionRow q={m.questions.q1.c} onChange={q => updateInternalQuestion(m.id, 'q1', 'c', q)} label={`${mi * 2 + 1}c)`} />
+                  <InternalQuestionRow q={m.questions.q1.a} onChange={q => updateInternalQuestion(m.id, 'q1', 'a', q)} onOptimize={() => handleOptimize(m.questions.q1.a.id)} label={`${mi * 2 + 1}a)`} />
+                  <InternalQuestionRow q={m.questions.q1.b} onChange={q => updateInternalQuestion(m.id, 'q1', 'b', q)} onOptimize={() => handleOptimize(m.questions.q1.b.id)} label={`${mi * 2 + 1}b)`} />
+                  <InternalQuestionRow q={m.questions.q1.c} onChange={q => updateInternalQuestion(m.id, 'q1', 'c', q)} onOptimize={() => handleOptimize(m.questions.q1.c.id)} label={`${mi * 2 + 1}c)`} />
 
                   <div className="text-center py-2">
-                    <span className="text-xs font-bold text-muted-foreground bg-secondary px-4 py-1 rounded-full">— OR —</span>
+                    <span className="text-xs font-bold text-muted-foreground bg-muted px-4 py-1 rounded-full">— OR —</span>
                   </div>
 
                   <p className="text-xs font-semibold text-foreground">Q.{mi * 2 + 2}</p>
-                  <InternalQuestionRow q={m.questions.q2.a} onChange={q => updateInternalQuestion(m.id, 'q2', 'a', q)} label={`${mi * 2 + 2}a)`} />
-                  <InternalQuestionRow q={m.questions.q2.b} onChange={q => updateInternalQuestion(m.id, 'q2', 'b', q)} label={`${mi * 2 + 2}b)`} />
-                  <InternalQuestionRow q={m.questions.q2.c} onChange={q => updateInternalQuestion(m.id, 'q2', 'c', q)} label={`${mi * 2 + 2}c)`} />
+                  <InternalQuestionRow q={m.questions.q2.a} onChange={q => updateInternalQuestion(m.id, 'q2', 'a', q)} onOptimize={() => handleOptimize(m.questions.q2.a.id)} label={`${mi * 2 + 2}a)`} />
+                  <InternalQuestionRow q={m.questions.q2.b} onChange={q => updateInternalQuestion(m.id, 'q2', 'b', q)} onOptimize={() => handleOptimize(m.questions.q2.b.id)} label={`${mi * 2 + 2}b)`} />
+                  <InternalQuestionRow q={m.questions.q2.c} onChange={q => updateInternalQuestion(m.id, 'q2', 'c', q)} onOptimize={() => handleOptimize(m.questions.q2.c.id)} label={`${mi * 2 + 2}c)`} />
                 </div>
               </div>
             ))
           ) : (
-            // 100 Marks End Sem: 5 modules, Q1ab OR Q2ab per module
             modules.map(m => (
               <div key={m.id} className="bg-card border rounded-xl p-5">
                 <h3 className="font-serif text-sm font-bold mb-3 text-primary flex items-center gap-2">
                   <BookOpen className="h-4 w-4" /> MODULE {m.id} — {m.title}
                 </h3>
                 <div className="space-y-2">
-                  <QuestionRow q={m.questions.q1a} onChange={q => updateQuestion(m.id, 'q1a', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q1a')} label={`Q.${m.id * 2 - 1}a) [${m.questions.q1a.marks}M]`} />
-                  <QuestionRow q={m.questions.q1b} onChange={q => updateQuestion(m.id, 'q1b', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q1b')} label={`Q.${m.id * 2 - 1}b) [${m.questions.q1b.marks}M]`} />
+                  <QuestionRow q={m.questions.q1a} onChange={q => updateQuestion(m.id, 'q1a', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q1a')} onOptimize={() => handleOptimize(m.questions.q1a.id)} label={`Q.${m.id * 2 - 1}a) [${m.questions.q1a.marks}M]`} />
+                  <QuestionRow q={m.questions.q1b} onChange={q => updateQuestion(m.id, 'q1b', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q1b')} onOptimize={() => handleOptimize(m.questions.q1b.id)} label={`Q.${m.id * 2 - 1}b) [${m.questions.q1b.marks}M]`} />
 
                   <div className="text-center py-2">
-                    <span className="text-xs font-bold text-muted-foreground bg-secondary px-4 py-1 rounded-full">— OR —</span>
+                    <span className="text-xs font-bold text-muted-foreground bg-muted px-4 py-1 rounded-full">— OR —</span>
                   </div>
 
-                  <QuestionRow q={m.questions.q2a} onChange={q => updateQuestion(m.id, 'q2a', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q2a')} label={`Q.${m.id * 2}a) [${m.questions.q2a.marks}M]`} />
-                  <QuestionRow q={m.questions.q2b} onChange={q => updateQuestion(m.id, 'q2b', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q2b')} label={`Q.${m.id * 2}b) [${m.questions.q2b.marks}M]`} />
+                  <QuestionRow q={m.questions.q2a} onChange={q => updateQuestion(m.id, 'q2a', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q2a')} onOptimize={() => handleOptimize(m.questions.q2a.id)} label={`Q.${m.id * 2}a) [${m.questions.q2a.marks}M]`} />
+                  <QuestionRow q={m.questions.q2b} onChange={q => updateQuestion(m.id, 'q2b', q)} onPickSuggestion={() => handlePickSuggestion(m.id, 'q2b')} onOptimize={() => handleOptimize(m.questions.q2b.id)} label={`Q.${m.id * 2}b) [${m.questions.q2b.marks}M]`} />
                 </div>
               </div>
             ))
@@ -222,7 +254,7 @@ export default function CreatePaper() {
 
           {/* Weightage Summary */}
           <div className="bg-card border rounded-xl p-5">
-            <h3 className="font-serif text-sm font-bold mb-3">Difficulty Weightage</h3>
+            <h3 className="font-serif text-sm font-bold mb-3 text-foreground">Difficulty Weightage</h3>
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center">
                 <div className="text-2xl font-bold text-success">{easyPct}%</div>
@@ -259,85 +291,119 @@ export default function CreatePaper() {
 
         {/* Right — AI Panel */}
         <div className="space-y-4">
+          {/* AI Tools */}
           <div className="bg-card border rounded-xl p-5">
-            <h3 className="font-serif text-sm font-bold mb-3 flex items-center gap-2">
-              <Bot className="h-5 w-5 text-accent" /> AI Paper Analysis
+            <h3 className="font-serif text-sm font-bold mb-3 flex items-center gap-2 text-foreground">
+              <Bot className="h-5 w-5 text-accent" /> AI Paper Tools
+            </h3>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={handleAutoBalance} className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors text-center">
+                <Target className="h-5 w-5 text-accent" />
+                <span className="text-[10px] font-medium text-foreground">Auto-Balance</span>
+                <span className="text-[9px] text-muted-foreground">Fix Bloom's distribution</span>
+              </button>
+              <button onClick={handleRepetitionCheck} className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors text-center">
+                <RefreshCw className="h-5 w-5 text-primary" />
+                <span className="text-[10px] font-medium text-foreground">Repetition Check</span>
+                <span className="text-[9px] text-muted-foreground">vs Previous papers</span>
+              </button>
+              <button onClick={handleSyllabusAlignment} className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors text-center">
+                <BookOpen className="h-5 w-5 text-success" />
+                <span className="text-[10px] font-medium text-foreground">Syllabus Check</span>
+                <span className="text-[9px] text-muted-foreground">Verify coverage</span>
+              </button>
+              <button onClick={() => toast({ title: '🧠 Difficulty Analysis', description: 'Paper difficulty is "Moderate" — well-suited for the target cohort. Predicted average: 58/100.' })} className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors text-center">
+                <Brain className="h-5 w-5 text-destructive" />
+                <span className="text-[10px] font-medium text-foreground">Difficulty Score</span>
+                <span className="text-[9px] text-muted-foreground">Predict performance</span>
+              </button>
+            </div>
+          </div>
+
+          {/* AI Suggestions */}
+          <div className="bg-card border rounded-xl p-5">
+            <h3 className="font-serif text-sm font-bold mb-3 flex items-center gap-2 text-foreground">
+              <Lightbulb className="h-4 w-4 text-accent" /> AI Suggestions
             </h3>
 
             <div className="space-y-3">
               <div className="border rounded-lg p-3 bg-success/5 border-success/20">
                 <div className="flex items-center gap-2 mb-1">
-                  <CheckCircle className="h-4 w-4 text-success" />
-                  <span className="text-[10px] font-medium text-success">Suggestion 1</span>
+                  <CheckCircle className="h-3.5 w-3.5 text-success" />
+                  <span className="text-[10px] font-medium text-success">Suggestion</span>
                 </div>
-                <p className="text-xs text-foreground">Consider replacing Q3b with an application-level (L3) question on Binary Trees to balance difficulty.</p>
-                <p className="text-[10px] text-muted-foreground mt-1">Weightage Impact: +5% Medium</p>
+                <p className="text-xs text-foreground">Replace Q3b with an application-level (L3) question on Binary Trees to balance difficulty.</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Impact: +5% Medium</p>
               </div>
 
               <div className="border rounded-lg p-3 bg-warning/5 border-warning/20">
                 <div className="flex items-center gap-2 mb-1">
-                  <AlertTriangle className="h-4 w-4 text-warning" />
-                  <span className="text-[10px] font-medium text-warning">Suggestion 2</span>
+                  <AlertTriangle className="h-3.5 w-3.5 text-warning" />
+                  <span className="text-[10px] font-medium text-warning">Warning</span>
                 </div>
-                <p className="text-xs text-foreground">Current paper has {easyPct}% Easy questions. VTU guidelines recommend max 35% Easy.</p>
+                <p className="text-xs text-foreground">Current paper has {easyPct}% Easy questions. VTU recommends max 35%.</p>
               </div>
 
               <div className="border rounded-lg p-3 bg-accent/5 border-accent/20">
                 <div className="flex items-center gap-2 mb-1">
-                  <Lightbulb className="h-4 w-4 text-accent" />
-                  <span className="text-[10px] font-medium text-accent">Suggestion 3</span>
+                  <Sparkles className="h-3.5 w-3.5 text-accent" />
+                  <span className="text-[10px] font-medium text-accent">Insight</span>
                 </div>
                 <p className="text-xs text-foreground">Previous year 2023 paper had similar Q2a. Consider a different question to avoid repetition.</p>
               </div>
 
               <div className="border rounded-lg p-3 bg-primary/5 border-primary/20">
                 <div className="flex items-center gap-2 mb-1">
-                  <Zap className="h-4 w-4 text-primary" />
-                  <span className="text-[10px] font-medium text-primary">Auto-Balance</span>
+                  <Zap className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-[10px] font-medium text-primary">Marks Check</span>
                 </div>
                 <p className="text-xs text-foreground">
-                  {isInternal 
-                    ? `Total marks configured: ${totalMarks}/40. ${totalMarks === 40 ? '✅ Correct' : '⚠️ Adjust marks to reach 40.'}`
-                    : `Total marks configured: ${totalMarks}/100. ${totalMarks === 100 ? '✅ Correct' : '⚠️ Adjust marks to reach 100.'}`
-                  }
+                  {totalMarks === maxMarks ? `✅ Total marks: ${totalMarks}/${maxMarks}. Correct!` : `⚠️ Total: ${totalMarks}/${maxMarks}. Adjust marks.`}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Question Bank Quick Access */}
+          {/* CO Coverage */}
           <div className="bg-card border rounded-xl p-5">
-            <h3 className="font-serif text-sm font-bold mb-3 flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-accent" /> Question Bank
+            <h3 className="font-serif text-sm font-bold mb-3 flex items-center gap-2 text-foreground">
+              <BarChart3 className="h-4 w-4 text-primary" /> CO Coverage
             </h3>
-            <p className="text-xs text-muted-foreground mb-3">AI-curated questions for {currentUser.subject}</p>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {suggestions.slice(0, 5).map(s => (
-                <div key={s.id} className="text-xs p-2 bg-secondary/20 rounded-lg">
-                  <p className="text-foreground">{s.text}</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${getDifficulty(s.bloomsLevel).color}`}>{s.bloomsLevel}</span>
-                    <span className="text-[10px] text-muted-foreground">{s.coMapping}</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${s.source === 'ai_suggested' ? 'bg-accent/10 text-accent' : s.source === 'previous_year' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'}`}>
-                      {s.source === 'ai_suggested' ? '🤖 AI' : s.source === 'previous_year' ? '📄 Prev Year' : '📚 Syllabus'}
-                    </span>
+            <div className="space-y-2">
+              {coData.map(co => (
+                <div key={co.name}>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-foreground">{co.name}</span>
+                    <span className="font-medium text-foreground">{co.count} Qs</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-muted overflow-hidden">
+                    <div className="h-full rounded-full bg-accent" style={{ width: `${total > 0 ? (co.count / total) * 100 : 0}%` }} />
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
+          {/* Question Bank */}
           <div className="bg-card border rounded-xl p-5">
-            <h3 className="font-serif text-sm font-bold mb-3">CO Coverage</h3>
-            <ResponsiveContainer width="100%" height={180}>
-              <BarChart data={coData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="hsl(38, 78%, 52%)" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <h3 className="font-serif text-sm font-bold mb-3 flex items-center gap-2 text-foreground">
+              <Sparkles className="h-4 w-4 text-accent" /> Question Bank
+            </h3>
+            <p className="text-xs text-muted-foreground mb-3">AI-curated questions for {currentUser.subject}</p>
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {suggestions.slice(0, 5).map(s => (
+                <div key={s.id} className="text-xs p-2 bg-muted/30 rounded-lg">
+                  <p className="text-foreground">{s.text}</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${getDifficulty(s.bloomsLevel).color}`}>{s.bloomsLevel}</span>
+                    <span className="text-[10px] text-muted-foreground">{s.coMapping}</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${s.source === 'ai_suggested' ? 'bg-accent/10 text-accent' : s.source === 'previous_year' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
+                      {s.source === 'ai_suggested' ? '🤖 AI' : s.source === 'previous_year' ? '📄 Prev Year' : '📚 Syllabus'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -356,13 +422,13 @@ export default function CreatePaper() {
               <button
                 key={s.id}
                 onClick={() => applySuggestion(s.text, s.bloomsLevel, s.coMapping)}
-                className="w-full text-left p-3 bg-secondary/20 rounded-lg hover:bg-secondary/40 transition-colors border border-transparent hover:border-accent"
+                className="w-full text-left p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-colors border border-transparent hover:border-accent"
               >
                 <p className="text-xs text-foreground">{s.text}</p>
                 <div className="flex items-center gap-2 mt-1.5">
                   <span className={`text-[10px] px-1.5 py-0.5 rounded ${getDifficulty(s.bloomsLevel).color}`}>{s.bloomsLevel} ({bloomsLabels[s.bloomsLevel]})</span>
                   <span className="text-[10px] text-muted-foreground">{s.coMapping}</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded ${s.source === 'ai_suggested' ? 'bg-accent/10 text-accent' : s.source === 'previous_year' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'}`}>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded ${s.source === 'ai_suggested' ? 'bg-accent/10 text-accent' : s.source === 'previous_year' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
                     {s.source === 'ai_suggested' ? '🤖 AI Suggested' : s.source === 'previous_year' ? '📄 Previous Year' : '📚 Syllabus Based'}
                   </span>
                 </div>

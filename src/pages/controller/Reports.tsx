@@ -1,47 +1,32 @@
 import { useApp } from '@/contexts/AppContext';
 import { users } from '@/data/mockData';
 import { StatusBadge } from '@/components/StatusBadge';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
-import { Download, Filter } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-const COLORS = ['hsl(38, 78%, 52%)', 'hsl(217, 91%, 60%)', 'hsl(142, 71%, 45%)', 'hsl(0, 84%, 60%)'];
 
 export default function Reports() {
   const { assignments } = useApp();
-
-  const statusData = [
-    { name: 'Pending', count: assignments.filter(a => a.status === 'Pending').length },
-    { name: 'Submitted', count: assignments.filter(a => a.status === 'Submitted').length },
-    { name: 'Approved', count: assignments.filter(a => a.status === 'Approved').length },
-    { name: 'Revision', count: assignments.filter(a => a.status === 'Revision Required').length },
-  ];
-
-  const facultyData = users.filter(u => u.role === 'faculty').map(f => ({
-    name: f.name.replace('Prof. ', ''),
-    papers: assignments.filter(a => a.facultyId === f.id).length,
-  }));
 
   const completionRate = assignments.length > 0
     ? Math.round((assignments.filter(a => a.status === 'Approved').length / assignments.length) * 100)
     : 0;
 
-  const timelineData = [
-    { month: 'Jan', papers: 2 },
-    { month: 'Feb', papers: 3 },
-    { month: 'Mar', papers: assignments.length },
-    { month: 'Apr', papers: 0 },
-  ];
+  const statusCounts = {
+    pending: assignments.filter(a => a.status === 'Pending').length,
+    submitted: assignments.filter(a => a.status === 'Submitted').length,
+    approved: assignments.filter(a => a.status === 'Approved').length,
+    revision: assignments.filter(a => a.status === 'Revision Required').length,
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-serif text-2xl font-bold text-foreground">Reports & Analytics</h1>
-          <p className="text-sm text-muted-foreground mt-1">Comprehensive overview of paper management</p>
+          <h1 className="font-serif text-2xl font-bold text-foreground">Reports</h1>
+          <p className="text-sm text-muted-foreground mt-1">Overview of paper management activity</p>
         </div>
         <Button variant="outline" size="sm" className="text-xs">
-          <Download className="h-3 w-3 mr-1" /> Export Report
+          <Download className="h-3 w-3 mr-1" /> Export
         </Button>
       </div>
 
@@ -65,56 +50,62 @@ export default function Reports() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-card border rounded-xl p-5">
-          <h3 className="font-serif text-base font-semibold mb-4">Status Distribution</h3>
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie data={statusData} cx="50%" cy="50%" innerRadius={50} outerRadius={85} dataKey="count" label={({ name, count }) => `${name}: ${count}`}>
-                {statusData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="bg-card border rounded-xl p-5">
-          <h3 className="font-serif text-base font-semibold mb-4">Papers per Faculty</h3>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={facultyData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-              <Tooltip />
-              <Bar dataKey="papers" fill="hsl(38, 78%, 52%)" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+      {/* Status breakdown */}
+      <div className="bg-card border rounded-xl p-5">
+        <h3 className="font-serif text-base font-semibold mb-4 text-foreground">Status Breakdown</h3>
+        <div className="space-y-3">
+          {[
+            { label: 'Pending', count: statusCounts.pending, color: 'bg-warning', total: assignments.length },
+            { label: 'Submitted', count: statusCounts.submitted, color: 'bg-accent', total: assignments.length },
+            { label: 'Approved', count: statusCounts.approved, color: 'bg-success', total: assignments.length },
+            { label: 'Revision Required', count: statusCounts.revision, color: 'bg-destructive', total: assignments.length },
+          ].map(item => (
+            <div key={item.label}>
+              <div className="flex justify-between text-sm mb-1">
+                <span className="text-foreground">{item.label}</span>
+                <span className="font-medium text-foreground">{item.count} ({item.total > 0 ? Math.round((item.count / item.total) * 100) : 0}%)</span>
+              </div>
+              <div className="h-2 rounded-full bg-muted overflow-hidden">
+                <div className={`h-full rounded-full ${item.color}`} style={{ width: `${item.total > 0 ? (item.count / item.total) * 100 : 0}%` }} />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Timeline */}
+      {/* Faculty breakdown */}
       <div className="bg-card border rounded-xl p-5">
-        <h3 className="font-serif text-base font-semibold mb-4">Monthly Activity Timeline</h3>
-        <ResponsiveContainer width="100%" height={200}>
-          <LineChart data={timelineData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-            <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-            <Tooltip />
-            <Line type="monotone" dataKey="papers" stroke="hsl(38, 78%, 52%)" strokeWidth={2} dot={{ fill: 'hsl(38, 78%, 52%)' }} />
-          </LineChart>
-        </ResponsiveContainer>
+        <h3 className="font-serif text-base font-semibold mb-4 text-foreground">Papers per Faculty</h3>
+        <div className="space-y-3">
+          {users.filter(u => u.role === 'faculty').map(f => {
+            const count = assignments.filter(a => a.facultyId === f.id).length;
+            return (
+              <div key={f.id} className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+                    {f.name.split(' ').slice(-1)[0][0]}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">{f.name}</p>
+                    <p className="text-xs text-muted-foreground">{f.subject}</p>
+                  </div>
+                </div>
+                <span className="text-sm font-bold text-foreground">{count}</span>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Full table */}
       <div className="bg-card border rounded-xl overflow-hidden">
-        <div className="p-4 border-b flex items-center justify-between">
-          <h3 className="font-serif text-base font-semibold">All Assignments</h3>
+        <div className="p-4 border-b">
+          <h3 className="font-serif text-base font-semibold text-foreground">All Assignments</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-secondary/30">
+              <tr className="border-b bg-muted/30">
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">Faculty</th>
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">Subject</th>
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">Exam Type</th>
@@ -124,7 +115,7 @@ export default function Reports() {
             </thead>
             <tbody>
               {assignments.map(a => (
-                <tr key={a.id} className="border-b last:border-0 hover:bg-secondary/20">
+                <tr key={a.id} className="border-b last:border-0 hover:bg-muted/20">
                   <td className="p-3 font-medium text-xs">{users.find(u => u.id === a.facultyId)?.name}</td>
                   <td className="p-3 text-xs text-muted-foreground">{a.subject}</td>
                   <td className="p-3 text-xs text-muted-foreground">{a.examType}</td>
