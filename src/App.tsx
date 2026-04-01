@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { AppProvider } from "@/contexts/AppContext";
+import StartPage from "@/pages/StartPage";
 import LoginPage from "@/pages/LoginPage";
 import ControllerLayout from "@/layouts/ControllerLayout";
 import FacultyLayout from "@/layouts/FacultyLayout";
@@ -22,8 +23,8 @@ const queryClient = new QueryClient();
 
 function ProtectedRoute({ children, requiredRole }: { children: React.ReactNode; requiredRole?: string }) {
   const { isAuthenticated, currentUser } = useAuth();
-  if (!isAuthenticated) return <Navigate to="/" replace />;
-  if (requiredRole && currentUser?.role !== requiredRole) return <Navigate to="/" replace />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (requiredRole && currentUser?.role !== requiredRole) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 
@@ -33,6 +34,11 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={
+        isAuthenticated
+          ? <Navigate to={currentUser?.role === 'controller' ? '/controller/dashboard' : '/faculty/dashboard'} replace />
+          : <StartPage />
+      } />
+      <Route path="/login" element={
         isAuthenticated
           ? <Navigate to={currentUser?.role === 'controller' ? '/controller/dashboard' : '/faculty/dashboard'} replace />
           : <LoginPage />
