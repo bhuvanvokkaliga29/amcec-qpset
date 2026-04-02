@@ -11,6 +11,8 @@ export default function ControllerDashboard() {
   const { assignments } = useApp();
   const navigate = useNavigate();
 
+  const hods = users.filter(u => u.role === 'hod');
+
   const stats = {
     total: assignments.length,
     pending: assignments.filter(a => a.status === 'Pending').length,
@@ -19,18 +21,16 @@ export default function ControllerDashboard() {
     submitted: assignments.filter(a => a.status === 'Submitted').length,
   };
 
-  const getFacultyName = (fId: number) => users.find(u => u.id === fId)?.name || 'Unknown';
-
   return (
     <div className="space-y-6">
       {/* Welcome section */}
       <div className="bg-primary rounded-xl p-6 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <img src={controllerPhoto} alt="Dr. Nandeeswar S B" className="h-14 w-14 rounded-full object-cover border-2 border-accent" />
+            <img src={controllerPhoto} alt="Dr. Nandishwar" className="h-14 w-14 rounded-full object-cover border-2 border-accent" />
             <div>
               <p className="text-white/60 text-sm">Welcome back,</p>
-              <h1 className="font-serif text-xl font-bold text-white">Dr. Nandeeswar S B</h1>
+              <h1 className="font-serif text-xl font-bold text-white">Dr. Nandishwar</h1>
               <p className="text-white/50 text-xs mt-0.5">Controller of Examinations • AMCEC</p>
             </div>
           </div>
@@ -54,13 +54,13 @@ export default function ControllerDashboard() {
         <div className="bg-card rounded-xl border p-5 space-y-3">
           <h2 className="font-serif text-base font-semibold text-foreground">Quick Actions</h2>
           <Button className="w-full justify-between bg-accent hover:bg-accent/90 text-accent-foreground" onClick={() => navigate('/controller/assign')}>
-            Assign New Paper <ArrowRight className="h-4 w-4" />
+            Assign to HOD <ArrowRight className="h-4 w-4" />
           </Button>
           <Button variant="outline" className="w-full justify-between" onClick={() => navigate('/controller/review')}>
-            Review Submissions <ArrowRight className="h-4 w-4" />
+            Review Papers <ArrowRight className="h-4 w-4" />
           </Button>
-          <Button variant="outline" className="w-full justify-between" onClick={() => navigate('/controller/faculty')}>
-            <span className="flex items-center gap-2"><Users className="h-4 w-4" /> Manage Faculty</span>
+          <Button variant="outline" className="w-full justify-between" onClick={() => navigate('/controller/hods')}>
+            <span className="flex items-center gap-2"><Users className="h-4 w-4" /> Manage HODs</span>
             <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
@@ -96,24 +96,25 @@ export default function ControllerDashboard() {
           </div>
         </div>
 
-        {/* Faculty overview */}
+        {/* HOD overview */}
         <div className="bg-card rounded-xl border p-5">
-          <h2 className="font-serif text-base font-semibold text-foreground mb-3">Faculty Status</h2>
+          <h2 className="font-serif text-base font-semibold text-foreground mb-3">Department HODs</h2>
           <div className="space-y-3">
-            {users.filter(u => u.role === 'faculty').slice(0, 5).map(f => {
-              const fAssignment = assignments.find(a => a.facultyId === f.id);
+            {hods.map(h => {
+              const deptSetters = users.filter(u => u.role === 'qpsetter' && u.hodId === h.id);
+              const deptAssignments = assignments.filter(a => a.hodId === h.id);
               return (
-                <div key={f.id} className="flex items-center justify-between">
+                <div key={h.id} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
-                      {f.name.split(' ').slice(-1)[0][0]}
+                      {h.name.split(' ').slice(-1)[0][0]}
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-foreground">{f.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{f.subject?.split(' ').slice(0, 2).join(' ')}</p>
+                      <p className="text-xs font-medium text-foreground">{h.name}</p>
+                      <p className="text-[10px] text-muted-foreground">{h.dept} • {deptSetters.length} setters</p>
                     </div>
                   </div>
-                  {fAssignment && <StatusBadge status={fAssignment.status} />}
+                  <span className="text-xs font-semibold text-accent">{deptAssignments.length} papers</span>
                 </div>
               );
             })}
@@ -133,37 +134,27 @@ export default function ControllerDashboard() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-muted/30">
-                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Faculty</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs">HOD / Dept</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs">QP Setter</th>
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">Subject</th>
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">Status</th>
-                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Assigned</th>
-                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Action</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Due</th>
               </tr>
             </thead>
             <tbody>
-              {assignments.slice(0, 5).map(a => (
-                <tr key={a.id} className="border-b last:border-0 hover:bg-muted/20 transition-colors">
-                  <td className="p-3">
-                    <div className="flex items-center gap-2">
-                      <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-[10px]">
-                        {getFacultyName(a.facultyId).split(' ').slice(-1)[0][0]}
-                      </div>
-                      <span className="font-medium text-xs">{getFacultyName(a.facultyId)}</span>
-                    </div>
-                  </td>
-                  <td className="p-3 text-xs text-muted-foreground">{a.subject}</td>
-                  <td className="p-3"><StatusBadge status={a.status} /></td>
-                  <td className="p-3 text-xs text-muted-foreground">{a.assignedDate}</td>
-                  <td className="p-3">
-                    {a.status === 'Submitted' && (
-                      <button onClick={() => navigate('/controller/review')} className="text-xs text-accent hover:underline font-medium">Review</button>
-                    )}
-                    {a.status === 'Pending' && <span className="text-xs text-muted-foreground">Awaiting</span>}
-                    {a.status === 'Approved' && <span className="text-xs text-success font-medium">✓ Done</span>}
-                    {a.status === 'Revision Required' && <span className="text-xs text-destructive font-medium">Revision Sent</span>}
-                  </td>
-                </tr>
-              ))}
+              {assignments.slice(0, 6).map(a => {
+                const hod = users.find(u => u.id === a.hodId);
+                const setter = users.find(u => u.id === a.facultyId);
+                return (
+                  <tr key={a.id} className="border-b last:border-0 hover:bg-muted/20 transition-colors">
+                    <td className="p-3 text-xs font-medium">{hod?.name || '—'}<br/><span className="text-muted-foreground">{hod?.dept}</span></td>
+                    <td className="p-3 text-xs text-muted-foreground">{setter?.name || '—'}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{a.subject}</td>
+                    <td className="p-3"><StatusBadge status={a.status} /></td>
+                    <td className="p-3 text-xs text-muted-foreground">{a.dueDate}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

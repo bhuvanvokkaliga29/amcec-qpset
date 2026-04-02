@@ -18,6 +18,8 @@ export default function Reports() {
     revision: assignments.filter(a => a.status === 'Revision Required').length,
   };
 
+  const hods = users.filter(u => u.role === 'hod');
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -30,7 +32,6 @@ export default function Reports() {
         </Button>
       </div>
 
-      {/* Summary stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-card border rounded-xl p-4 text-center">
           <p className="text-3xl font-bold text-foreground font-serif">{assignments.length}</p>
@@ -41,16 +42,15 @@ export default function Reports() {
           <p className="text-xs text-muted-foreground">Completion Rate</p>
         </div>
         <div className="bg-card border rounded-xl p-4 text-center">
-          <p className="text-3xl font-bold text-accent font-serif">{users.filter(u => u.role === 'faculty').length}</p>
-          <p className="text-xs text-muted-foreground">Active Faculty</p>
+          <p className="text-3xl font-bold text-accent font-serif">{hods.length}</p>
+          <p className="text-xs text-muted-foreground">Active HODs</p>
         </div>
         <div className="bg-card border rounded-xl p-4 text-center">
-          <p className="text-3xl font-bold text-primary font-serif">2</p>
-          <p className="text-xs text-muted-foreground">Schemes Active</p>
+          <p className="text-3xl font-bold text-primary font-serif">{users.filter(u => u.role === 'qpsetter').length}</p>
+          <p className="text-xs text-muted-foreground">QP Setters</p>
         </div>
       </div>
 
-      {/* Status breakdown */}
       <div className="bg-card border rounded-xl p-5">
         <h3 className="font-serif text-base font-semibold mb-4 text-foreground">Status Breakdown</h3>
         <div className="space-y-3">
@@ -73,31 +73,30 @@ export default function Reports() {
         </div>
       </div>
 
-      {/* Faculty breakdown */}
       <div className="bg-card border rounded-xl p-5">
-        <h3 className="font-serif text-base font-semibold mb-4 text-foreground">Papers per Faculty</h3>
+        <h3 className="font-serif text-base font-semibold mb-4 text-foreground">Papers by Department (HOD)</h3>
         <div className="space-y-3">
-          {users.filter(u => u.role === 'faculty').map(f => {
-            const count = assignments.filter(a => a.facultyId === f.id).length;
+          {hods.map(h => {
+            const count = assignments.filter(a => a.hodId === h.id).length;
+            const setterCount = users.filter(u => u.role === 'qpsetter' && u.hodId === h.id).length;
             return (
-              <div key={f.id} className="flex items-center justify-between">
+              <div key={h.id} className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
-                    {f.name.split(' ').slice(-1)[0][0]}
+                    {h.name.split(' ').slice(-1)[0][0]}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-foreground">{f.name}</p>
-                    <p className="text-xs text-muted-foreground">{f.subject}</p>
+                    <p className="text-sm font-medium text-foreground">{h.name}</p>
+                    <p className="text-xs text-muted-foreground">{h.dept} • {setterCount} setters</p>
                   </div>
                 </div>
-                <span className="text-sm font-bold text-foreground">{count}</span>
+                <span className="text-sm font-bold text-foreground">{count} papers</span>
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* Full table */}
       <div className="bg-card border rounded-xl overflow-hidden">
         <div className="p-4 border-b">
           <h3 className="font-serif text-base font-semibold text-foreground">All Assignments</h3>
@@ -106,7 +105,8 @@ export default function Reports() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-muted/30">
-                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Faculty</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs">HOD</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs">QP Setter</th>
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">Subject</th>
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">Exam Type</th>
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">Due Date</th>
@@ -114,15 +114,20 @@ export default function Reports() {
               </tr>
             </thead>
             <tbody>
-              {assignments.map(a => (
-                <tr key={a.id} className="border-b last:border-0 hover:bg-muted/20">
-                  <td className="p-3 font-medium text-xs">{users.find(u => u.id === a.facultyId)?.name}</td>
-                  <td className="p-3 text-xs text-muted-foreground">{a.subject}</td>
-                  <td className="p-3 text-xs text-muted-foreground">{a.examType}</td>
-                  <td className="p-3 text-xs text-muted-foreground">{a.dueDate}</td>
-                  <td className="p-3"><StatusBadge status={a.status} /></td>
-                </tr>
-              ))}
+              {assignments.map(a => {
+                const hod = users.find(u => u.id === a.hodId);
+                const setter = users.find(u => u.id === a.facultyId);
+                return (
+                  <tr key={a.id} className="border-b last:border-0 hover:bg-muted/20">
+                    <td className="p-3 font-medium text-xs">{hod?.name || '—'}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{setter?.name || 'Unassigned'}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{a.subject}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{a.examType}</td>
+                    <td className="p-3 text-xs text-muted-foreground">{a.dueDate}</td>
+                    <td className="p-3"><StatusBadge status={a.status} /></td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

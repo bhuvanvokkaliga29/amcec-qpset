@@ -28,7 +28,7 @@ function FacultySidebar() {
           {!collapsed && (
             <div>
               <p className="text-sm font-bold text-sidebar-foreground leading-tight">QPSet</p>
-              <p className="text-[10px] text-sidebar-foreground/70 leading-tight">AMCEC, Bengaluru</p>
+              <p className="text-[10px] text-sidebar-foreground/70 leading-tight">QP Setter Portal</p>
             </div>
           )}
         </div>
@@ -77,7 +77,7 @@ export default function FacultyLayout({ children }: { children: React.ReactNode 
           <header className="h-14 border-b bg-card flex items-center justify-between px-4 shrink-0">
             <div className="flex items-center gap-3">
               <SidebarTrigger className="ml-0" />
-              <span className="text-sm font-medium text-muted-foreground hidden sm:inline">Faculty Portal</span>
+              <span className="text-sm font-medium text-muted-foreground hidden sm:inline">QP Setter Portal</span>
             </div>
             <div className="flex items-center gap-3">
               <NotificationDropdown />

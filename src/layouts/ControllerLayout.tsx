@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Home, ClipboardList, Users, FileCheck, BarChart3, LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
@@ -9,8 +9,8 @@ import amcecLogo from '@/assets/amcec-logo.png';
 
 const controllerNav = [
   { title: 'Dashboard', url: '/controller/dashboard', icon: Home },
-  { title: 'Assign Papers', url: '/controller/assign', icon: ClipboardList },
-  { title: 'Manage Faculty', url: '/controller/faculty', icon: Users },
+  { title: 'Assign to HOD', url: '/controller/assign', icon: ClipboardList },
+  { title: 'Manage HODs', url: '/controller/hods', icon: Users },
   { title: 'Review & Approve', url: '/controller/review', icon: FileCheck },
   { title: 'Reports', url: '/controller/reports', icon: BarChart3 },
 ];
