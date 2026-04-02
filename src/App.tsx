@@ -8,11 +8,17 @@ import StartPage from "@/pages/StartPage";
 import LoginPage from "@/pages/LoginPage";
 import ControllerLayout from "@/layouts/ControllerLayout";
 import FacultyLayout from "@/layouts/FacultyLayout";
+import HodLayout from "@/layouts/HodLayout";
 import ControllerDashboard from "@/pages/controller/ControllerDashboard";
 import AssignPaper from "@/pages/controller/AssignPaper";
-import ManageFaculty from "@/pages/controller/ManageFaculty";
+import ManageHods from "@/pages/controller/ManageHods";
 import ReviewPapers from "@/pages/controller/ReviewPapers";
 import Reports from "@/pages/controller/Reports";
+import HodDashboard from "@/pages/hod/HodDashboard";
+import RegisterCourses from "@/pages/hod/RegisterCourses";
+import RegisterQPSetters from "@/pages/hod/RegisterQPSetters";
+import HodAssignments from "@/pages/hod/HodAssignments";
+import HodScheme from "@/pages/hod/HodScheme";
 import FacultyDashboard from "@/pages/faculty/FacultyDashboard";
 import FacultyAssignments from "@/pages/faculty/FacultyAssignments";
 import CreatePaper from "@/pages/faculty/CreatePaper";
@@ -31,31 +37,38 @@ function ProtectedRoute({ children, requiredRole }: { children: React.ReactNode;
 function AppRoutes() {
   const { isAuthenticated, currentUser } = useAuth();
 
+  const getDashboard = () => {
+    if (currentUser?.role === 'controller') return '/controller/dashboard';
+    if (currentUser?.role === 'hod') return '/hod/dashboard';
+    return '/faculty/dashboard';
+  };
+
   return (
     <Routes>
-      <Route path="/" element={
-        isAuthenticated
-          ? <Navigate to={currentUser?.role === 'controller' ? '/controller/dashboard' : '/faculty/dashboard'} replace />
-          : <StartPage />
-      } />
-      <Route path="/login" element={
-        isAuthenticated
-          ? <Navigate to={currentUser?.role === 'controller' ? '/controller/dashboard' : '/faculty/dashboard'} replace />
-          : <LoginPage />
-      } />
+      <Route path="/" element={isAuthenticated ? <Navigate to={getDashboard()} replace /> : <StartPage />} />
+      <Route path="/login" element={isAuthenticated ? <Navigate to={getDashboard()} replace /> : <LoginPage />} />
 
       {/* Controller routes */}
       <Route path="/controller/dashboard" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><ControllerDashboard /></ControllerLayout></ProtectedRoute>} />
       <Route path="/controller/assign" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><AssignPaper /></ControllerLayout></ProtectedRoute>} />
-      <Route path="/controller/faculty" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><ManageFaculty /></ControllerLayout></ProtectedRoute>} />
+      <Route path="/controller/hods" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><ManageHods /></ControllerLayout></ProtectedRoute>} />
       <Route path="/controller/review" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><ReviewPapers /></ControllerLayout></ProtectedRoute>} />
       <Route path="/controller/reports" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><Reports /></ControllerLayout></ProtectedRoute>} />
 
-      {/* Faculty routes */}
-      <Route path="/faculty/dashboard" element={<ProtectedRoute requiredRole="faculty"><FacultyLayout><FacultyDashboard /></FacultyLayout></ProtectedRoute>} />
-      <Route path="/faculty/assignments" element={<ProtectedRoute requiredRole="faculty"><FacultyLayout><FacultyAssignments /></FacultyLayout></ProtectedRoute>} />
-      <Route path="/faculty/create-paper" element={<ProtectedRoute requiredRole="faculty"><FacultyLayout><CreatePaper /></FacultyLayout></ProtectedRoute>} />
-      <Route path="/faculty/preview-paper" element={<ProtectedRoute requiredRole="faculty"><FacultyLayout><PreviewPaper /></FacultyLayout></ProtectedRoute>} />
+      {/* HOD routes */}
+      <Route path="/hod/dashboard" element={<ProtectedRoute requiredRole="hod"><HodLayout><HodDashboard /></HodLayout></ProtectedRoute>} />
+      <Route path="/hod/register-courses" element={<ProtectedRoute requiredRole="hod"><HodLayout><RegisterCourses /></HodLayout></ProtectedRoute>} />
+      <Route path="/hod/register-qpsetters" element={<ProtectedRoute requiredRole="hod"><HodLayout><RegisterQPSetters /></HodLayout></ProtectedRoute>} />
+      <Route path="/hod/assignments" element={<ProtectedRoute requiredRole="hod"><HodLayout><HodAssignments /></HodLayout></ProtectedRoute>} />
+      <Route path="/hod/create-paper" element={<ProtectedRoute requiredRole="hod"><HodLayout><CreatePaper /></HodLayout></ProtectedRoute>} />
+      <Route path="/hod/preview-paper" element={<ProtectedRoute requiredRole="hod"><HodLayout><PreviewPaper /></HodLayout></ProtectedRoute>} />
+      <Route path="/hod/scheme" element={<ProtectedRoute requiredRole="hod"><HodLayout><HodScheme /></HodLayout></ProtectedRoute>} />
+
+      {/* QP Setter (Faculty) routes */}
+      <Route path="/faculty/dashboard" element={<ProtectedRoute requiredRole="qpsetter"><FacultyLayout><FacultyDashboard /></FacultyLayout></ProtectedRoute>} />
+      <Route path="/faculty/assignments" element={<ProtectedRoute requiredRole="qpsetter"><FacultyLayout><FacultyAssignments /></FacultyLayout></ProtectedRoute>} />
+      <Route path="/faculty/create-paper" element={<ProtectedRoute requiredRole="qpsetter"><FacultyLayout><CreatePaper /></FacultyLayout></ProtectedRoute>} />
+      <Route path="/faculty/preview-paper" element={<ProtectedRoute requiredRole="qpsetter"><FacultyLayout><PreviewPaper /></FacultyLayout></ProtectedRoute>} />
 
       <Route path="*" element={<NotFound />} />
     </Routes>
