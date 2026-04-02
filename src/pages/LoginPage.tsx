@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Shield, GraduationCap, Lock, User, ArrowLeft } from 'lucide-react';
+import { Shield, GraduationCap, Lock, User, ArrowLeft, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,31 +12,47 @@ import controllerPhoto from '@/assets/controller-photo.jpg';
 const LoginPage = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'controller' | 'faculty'>('faculty');
+  const [role, setRole] = useState<'controller' | 'hod' | 'qpsetter'>('qpsetter');
   const { login } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  const roleRedirect = (r: string) => {
+    if (r === 'controller') return '/controller/dashboard';
+    if (r === 'hod') return '/hod/dashboard';
+    return '/faculty/dashboard';
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const success = login(username, password, role);
     if (success) {
       toast({ title: 'Login Successful', description: `Welcome to QPSet!` });
-      navigate(role === 'controller' ? '/controller/dashboard' : '/faculty/dashboard');
+      navigate(roleRedirect(role));
     } else {
       toast({ title: 'Login Failed', description: 'Invalid credentials or role mismatch.', variant: 'destructive' });
     }
   };
 
-  const handleDemoLogin = (demoRole: 'controller' | 'faculty') => {
-    const u = demoRole === 'controller' ? 'controller' : 'swati';
-    const p = demoRole === 'controller' ? 'amcec@2024' : 'faculty@123';
+  const handleDemoLogin = (demoRole: 'controller' | 'hod' | 'qpsetter') => {
+    const creds: Record<string, [string, string]> = {
+      controller: ['controller', 'amcec@2024'],
+      hod: ['hod_cse', 'hod@2024'],
+      qpsetter: ['swati', 'faculty@123'],
+    };
+    const [u, p] = creds[demoRole];
     const success = login(u, p, demoRole);
     if (success) {
-      toast({ title: 'Demo Login', description: `Logged in as ${demoRole === 'controller' ? 'Dr. Nandeeswar S B' : 'Prof. Swati'}` });
-      navigate(demoRole === 'controller' ? '/controller/dashboard' : '/faculty/dashboard');
+      toast({ title: 'Demo Login', description: `Logged in as demo ${demoRole}` });
+      navigate(roleRedirect(demoRole));
     }
   };
+
+  const roles = [
+    { key: 'controller' as const, label: 'Controller', icon: Shield },
+    { key: 'hod' as const, label: 'HOD / Coordinator', icon: BookOpen },
+    { key: 'qpsetter' as const, label: 'QP Setter', icon: GraduationCap },
+  ];
 
   return (
     <div className="min-h-screen flex bg-background">
@@ -46,7 +62,6 @@ const LoginPage = () => {
           <div className="absolute top-10 left-10 w-64 h-64 border border-white/[0.03] rounded-full" />
           <div className="absolute bottom-20 right-10 w-96 h-96 border border-white/[0.03] rounded-full" />
         </div>
-
         <div className="relative z-10 text-center max-w-sm">
           <img src={amcecLogo} alt="AMCEC Logo" className="h-20 w-20 object-contain mx-auto mb-5" />
           <h1 className="font-serif text-3xl font-bold text-white mb-1">QPSet</h1>
@@ -57,22 +72,18 @@ const LoginPage = () => {
           <p className="text-white/25 text-[10px] mt-0.5">Affiliated to VTU | Autonomous Institution</p>
 
           <div className="mt-8 bg-white/[0.06] backdrop-blur rounded-xl p-5 border border-white/[0.08]">
-            <img src={controllerPhoto} alt="Dr. Nandeeswar S B" className="h-20 w-20 rounded-full object-cover mx-auto mb-3 border-2 border-accent" />
-            <p className="text-white font-semibold text-sm">Dr. Nandeeswar S B</p>
+            <img src={controllerPhoto} alt="Dr. Nandishwar" className="h-20 w-20 rounded-full object-cover mx-auto mb-3 border-2 border-accent" />
+            <p className="text-white font-semibold text-sm">Dr. Nandishwar</p>
             <p className="text-white/50 text-xs">Controller of Examinations</p>
             <p className="text-white/30 text-[10px] mt-0.5">AMC Engineering College</p>
           </div>
         </div>
-
-        <p className="absolute bottom-4 text-white/20 text-[10px]">
-          © 2025 AMCEC | QPSet v1.0
-        </p>
+        <p className="absolute bottom-4 text-white/20 text-[10px]">© 2025 AMCEC | QPSet v1.0</p>
       </div>
 
       {/* Right panel */}
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md">
-          {/* Back button */}
           <button onClick={() => navigate('/')} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
@@ -89,32 +100,23 @@ const LoginPage = () => {
             <p className="text-muted-foreground text-sm mt-1">Sign in to your account to continue</p>
           </div>
 
-          {/* Role toggle */}
-          <div className="grid grid-cols-2 gap-3 mb-5">
-            <button
-              type="button"
-              onClick={() => setRole('controller')}
-              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                role === 'controller'
-                  ? 'border-accent bg-accent/5'
-                  : 'border-border hover:border-muted-foreground/30'
-              }`}
-            >
-              <Shield className={`w-5 h-5 ${role === 'controller' ? 'text-accent' : 'text-muted-foreground'}`} />
-              <span className={`text-sm font-medium ${role === 'controller' ? 'text-foreground' : 'text-muted-foreground'}`}>Controller</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('faculty')}
-              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                role === 'faculty'
-                  ? 'border-accent bg-accent/5'
-                  : 'border-border hover:border-muted-foreground/30'
-              }`}
-            >
-              <GraduationCap className={`w-5 h-5 ${role === 'faculty' ? 'text-accent' : 'text-muted-foreground'}`} />
-              <span className={`text-sm font-medium ${role === 'faculty' ? 'text-foreground' : 'text-muted-foreground'}`}>Faculty</span>
-            </button>
+          {/* Role toggle — 3 tabs */}
+          <div className="grid grid-cols-3 gap-2 mb-5">
+            {roles.map(r => (
+              <button
+                key={r.key}
+                type="button"
+                onClick={() => setRole(r.key)}
+                className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center ${
+                  role === r.key
+                    ? 'border-accent bg-accent/5'
+                    : 'border-border hover:border-muted-foreground/30'
+                }`}
+              >
+                <r.icon className={`w-5 h-5 ${role === r.key ? 'text-accent' : 'text-muted-foreground'}`} />
+                <span className={`text-xs font-medium leading-tight ${role === r.key ? 'text-foreground' : 'text-muted-foreground'}`}>{r.label}</span>
+              </button>
+            ))}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -140,18 +142,15 @@ const LoginPage = () => {
           {/* Demo login buttons */}
           <div className="mt-5 pt-5 border-t">
             <p className="text-xs text-muted-foreground text-center mb-3">Quick Demo Access</p>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => handleDemoLogin('controller')}
-                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border-2 border-dashed border-primary/30 hover:border-primary/50 hover:bg-primary/5 transition-all text-sm font-medium text-primary"
-              >
-                <Shield className="h-4 w-4" /> Demo Controller
+            <div className="grid grid-cols-3 gap-2">
+              <button onClick={() => handleDemoLogin('controller')} className="flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg border-2 border-dashed border-primary/30 hover:border-primary/50 hover:bg-primary/5 transition-all text-xs font-medium text-primary">
+                <Shield className="h-3.5 w-3.5" /> Controller
               </button>
-              <button
-                onClick={() => handleDemoLogin('faculty')}
-                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border-2 border-dashed border-accent/40 hover:border-accent/60 hover:bg-accent/5 transition-all text-sm font-medium text-accent"
-              >
-                <GraduationCap className="h-4 w-4" /> Demo Faculty
+              <button onClick={() => handleDemoLogin('hod')} className="flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg border-2 border-dashed border-primary/30 hover:border-primary/50 hover:bg-primary/5 transition-all text-xs font-medium text-primary">
+                <BookOpen className="h-3.5 w-3.5" /> HOD
+              </button>
+              <button onClick={() => handleDemoLogin('qpsetter')} className="flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg border-2 border-dashed border-accent/40 hover:border-accent/60 hover:bg-accent/5 transition-all text-xs font-medium text-accent">
+                <GraduationCap className="h-3.5 w-3.5" /> QP Setter
               </button>
             </div>
           </div>
