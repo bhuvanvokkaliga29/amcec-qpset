@@ -2,9 +2,10 @@ export interface User {
   id: number;
   username: string;
   password: string;
-  role: 'controller' | 'faculty';
+  role: 'controller' | 'hod' | 'qpsetter';
   name: string;
   title?: string;
+  dept?: string;
   subject?: string;
   subjectCode?: string;
   email?: string;
@@ -12,11 +13,48 @@ export interface User {
   qualification?: string;
   experience?: string;
   joinDate?: string;
+  designation?: string;
+  hodId?: number; // which HOD this qpsetter belongs to
+}
+
+export interface Course {
+  id: number;
+  courseName: string;
+  courseCode: string;
+  semester: string;
+  schemeYear: string;
+  credits: number;
+  examTypes: string[];
+  syllabusFileName?: string;
+  bos: string;
+  hodId: number;
+}
+
+export interface SchemeEntry {
+  id: number;
+  courseId: number;
+  examType: string;
+  semester: string;
+  schemeYear: string;
+  rows: SchemeRow[];
+  status: 'Draft' | 'Finalized';
+  createdDate: string;
+  hodId: number;
+}
+
+export interface SchemeRow {
+  questionNo: string;
+  part: string;
+  maxMarks: number;
+  expectedPoints: string;
+  co: string;
+  bloomsLevel: string;
 }
 
 export interface Assignment {
   id: number;
   facultyId: number;
+  hodId?: number;
   subject: string;
   subjectCode: string;
   examType: string;
@@ -30,6 +68,7 @@ export interface Assignment {
   syllabusFileName?: string;
   prevPaperFileName?: string;
   assignedBy?: string;
+  assignedByRole?: 'controller' | 'hod';
 }
 
 export interface Notification {
@@ -68,7 +107,6 @@ export interface ModuleData {
   };
 }
 
-// 40-marks internal format: 1abc OR 2abc, 3abc OR 4abc (2 modules, 4 questions)
 export interface InternalQuestionItem {
   id: string;
   text: string;
@@ -87,34 +125,82 @@ export interface InternalModuleData {
   };
 }
 
+// ===================== USERS =====================
 export const users: User[] = [
-  { id: 1, username: 'controller', password: 'amcec@2024', role: 'controller', name: 'Dr. Nandeeswar S B', title: 'Controller of Examinations', email: 'nandeeswar@amcec.edu.in', phone: '+91 98765 43210', qualification: 'Ph.D. in Computer Science', experience: '15+ years' },
-  { id: 2, username: 'swati', password: 'faculty@123', role: 'faculty', name: 'Prof. Swati', subject: 'Data Structures & Algorithms', subjectCode: '21CS32', email: 'swati@amcec.edu.in', phone: '+91 98765 11111', qualification: 'M.Tech in CSE', experience: '8 years', joinDate: '2017-06-15' },
-  { id: 3, username: 'ramakrishna', password: 'faculty@123', role: 'faculty', name: 'Prof. Ram Krishna', subject: 'Database Management Systems', subjectCode: '21CS42', email: 'ramkrishna@amcec.edu.in', phone: '+91 98765 22222', qualification: 'M.Tech in CSE', experience: '10 years', joinDate: '2015-08-01' },
-  { id: 4, username: 'kavya', password: 'faculty@123', role: 'faculty', name: 'Prof. Kavya', subject: 'Machine Learning', subjectCode: '21CS52', email: 'kavya@amcec.edu.in', phone: '+91 98765 33333', qualification: 'Ph.D. in AI & ML', experience: '6 years', joinDate: '2019-01-10' },
-  { id: 5, username: 'srinivas', password: 'faculty@123', role: 'faculty', name: 'Prof. Srinivas', subject: 'Computer Networks', subjectCode: '21CS44', email: 'srinivas@amcec.edu.in', phone: '+91 98765 44444', qualification: 'M.Tech in Networks', experience: '12 years', joinDate: '2013-07-20' },
-  { id: 6, username: 'anilkumar', password: 'faculty@123', role: 'faculty', name: 'Prof. Anil Kumar', subject: 'Operating Systems', subjectCode: '21CS43', email: 'anilkumar@amcec.edu.in', phone: '+91 98765 55555', qualification: 'M.Tech in CSE', experience: '9 years', joinDate: '2016-06-01' },
-  { id: 7, username: 'ramani', password: 'faculty@123', role: 'faculty', name: 'Prof. Ramani', subject: 'Engineering Mathematics', subjectCode: '21MAT31', email: 'ramani@amcec.edu.in', phone: '+91 98765 66666', qualification: 'Ph.D. in Mathematics', experience: '14 years', joinDate: '2011-03-15' },
+  // Controller
+  { id: 1, username: 'controller', password: 'amcec@2024', role: 'controller', name: 'Dr. Nandishwar', title: 'Controller of Examinations', email: 'nandishwar@amcec.edu.in', phone: '+91 98765 43210', qualification: 'Ph.D. in Computer Science', experience: '15+ years' },
+
+  // HODs / QP Coordinators
+  { id: 8, username: 'hod_cse', password: 'hod@2024', role: 'hod', name: 'Dr. Meena Sharma', dept: 'CSE (AI & ML)', title: 'HOD & QP Coordinator', email: 'meena@amcec.edu.in', phone: '+91 98765 88888', qualification: 'Ph.D. in AI', experience: '12 years' },
+  { id: 9, username: 'hod_ise', password: 'hod@2024', role: 'hod', name: 'Dr. Rajesh Verma', dept: 'ISE', title: 'HOD & QP Coordinator', email: 'rajesh@amcec.edu.in', phone: '+91 98765 99999', qualification: 'Ph.D. in Software Engineering', experience: '14 years' },
+
+  // QP Setters (Faculty) under HOD CSE (id=8)
+  { id: 2, username: 'swati', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Swati', subject: 'Data Structures & Algorithms', subjectCode: '21CS32', email: 'swati@amcec.edu.in', phone: '+91 98765 11111', qualification: 'M.Tech in CSE', experience: '8 years', joinDate: '2017-06-15', designation: 'Assistant Professor', hodId: 8 },
+  { id: 3, username: 'ramakrishna', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Ram Krishna', subject: 'Database Management Systems', subjectCode: '21CS42', email: 'ramkrishna@amcec.edu.in', phone: '+91 98765 22222', qualification: 'M.Tech in CSE', experience: '10 years', joinDate: '2015-08-01', designation: 'Associate Professor', hodId: 8 },
+  { id: 4, username: 'kavya', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Kavya', subject: 'Machine Learning', subjectCode: '21CS52', email: 'kavya@amcec.edu.in', phone: '+91 98765 33333', qualification: 'Ph.D. in AI & ML', experience: '6 years', joinDate: '2019-01-10', designation: 'Assistant Professor', hodId: 8 },
+  { id: 5, username: 'srinivas', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Srinivas', subject: 'Computer Networks', subjectCode: '21CS44', email: 'srinivas@amcec.edu.in', phone: '+91 98765 44444', qualification: 'M.Tech in Networks', experience: '12 years', joinDate: '2013-07-20', designation: 'Associate Professor', hodId: 8 },
+  { id: 6, username: 'anilkumar', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Anil Kumar', subject: 'Operating Systems', subjectCode: '21CS43', email: 'anilkumar@amcec.edu.in', phone: '+91 98765 55555', qualification: 'M.Tech in CSE', experience: '9 years', joinDate: '2016-06-01', designation: 'Assistant Professor', hodId: 8 },
+  { id: 7, username: 'ramani', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Ramani', subject: 'Engineering Mathematics', subjectCode: '21MAT31', email: 'ramani@amcec.edu.in', phone: '+91 98765 66666', qualification: 'Ph.D. in Mathematics', experience: '14 years', joinDate: '2011-03-15', designation: 'Professor', hodId: 8 },
 ];
 
+// ===================== COURSES =====================
+export const initialCourses: Course[] = [
+  { id: 1, courseName: 'Data Structures & Algorithms', courseCode: '21CS32', semester: '3rd Semester', schemeYear: '2021 Scheme', credits: 4, examTypes: ['Internal Assessment (40M)', 'End Semester (100M)'], bos: 'CSE, AI & ML', hodId: 8 },
+  { id: 2, courseName: 'Database Management Systems', courseCode: '21CS42', semester: '4th Semester', schemeYear: '2021 Scheme', credits: 4, examTypes: ['Internal Assessment (40M)', 'End Semester (100M)'], bos: 'CSE, AI & ML', hodId: 8 },
+  { id: 3, courseName: 'Machine Learning', courseCode: '21CS52', semester: '5th Semester', schemeYear: '2022 Scheme', credits: 3, examTypes: ['Internal Assessment (40M)', 'End Semester (100M)'], bos: 'CSE, AI & ML', hodId: 8 },
+  { id: 4, courseName: 'Computer Networks', courseCode: '21CS44', semester: '4th Semester', schemeYear: '2021 Scheme', credits: 4, examTypes: ['Internal Assessment (40M)', 'End Semester (100M)'], bos: 'CSE, AI & ML', hodId: 8 },
+  { id: 5, courseName: 'Operating Systems', courseCode: '21CS43', semester: '4th Semester', schemeYear: '2021 Scheme', credits: 3, examTypes: ['Internal Assessment (40M)', 'End Semester (100M)'], bos: 'CSE, AI & ML', hodId: 8 },
+  { id: 6, courseName: 'Engineering Mathematics', courseCode: '21MAT31', semester: '3rd Semester', schemeYear: '2021 Scheme', credits: 4, examTypes: ['End Semester (100M)'], bos: 'CSE, AI & ML', hodId: 8 },
+];
+
+// ===================== SCHEMES =====================
+export const initialSchemes: SchemeEntry[] = [
+  {
+    id: 1, courseId: 1, examType: 'Internal Assessment (40M)', semester: '3rd Semester', schemeYear: '2021 Scheme',
+    status: 'Finalized', createdDate: '2025-03-01', hodId: 8,
+    rows: [
+      { questionNo: 'Q1', part: 'a', maxMarks: 4, expectedPoints: 'Define ADT, list characteristics', co: 'CO1', bloomsLevel: 'L1' },
+      { questionNo: 'Q1', part: 'b', maxMarks: 3, expectedPoints: 'Stack operations with example', co: 'CO1', bloomsLevel: 'L2' },
+      { questionNo: 'Q1', part: 'c', maxMarks: 3, expectedPoints: 'Infix to postfix conversion algorithm', co: 'CO1', bloomsLevel: 'L3' },
+      { questionNo: 'Q2', part: 'a', maxMarks: 4, expectedPoints: 'Linear vs non-linear DS', co: 'CO1', bloomsLevel: 'L2' },
+      { questionNo: 'Q2', part: 'b', maxMarks: 3, expectedPoints: 'Queue using two stacks', co: 'CO1', bloomsLevel: 'L3' },
+      { questionNo: 'Q2', part: 'c', maxMarks: 3, expectedPoints: 'Postfix evaluation', co: 'CO2', bloomsLevel: 'L5' },
+      { questionNo: 'Q3', part: 'a', maxMarks: 4, expectedPoints: 'Linked list advantages', co: 'CO2', bloomsLevel: 'L1' },
+      { questionNo: 'Q3', part: 'b', maxMarks: 3, expectedPoints: 'Insert node in DLL', co: 'CO2', bloomsLevel: 'L3' },
+      { questionNo: 'Q3', part: 'c', maxMarks: 3, expectedPoints: 'Doubly linked list diagram', co: 'CO2', bloomsLevel: 'L2' },
+      { questionNo: 'Q4', part: 'a', maxMarks: 4, expectedPoints: 'Circular linked list applications', co: 'CO2', bloomsLevel: 'L1' },
+      { questionNo: 'Q4', part: 'b', maxMarks: 3, expectedPoints: 'Reverse singly linked list', co: 'CO2', bloomsLevel: 'L3' },
+      { questionNo: 'Q4', part: 'c', maxMarks: 3, expectedPoints: 'Compare SLL, DLL, CLL complexity', co: 'CO3', bloomsLevel: 'L4' },
+    ],
+  },
+];
+
+// ===================== ASSIGNMENTS =====================
 export const initialAssignments: Assignment[] = [
-  { id: 1, facultyId: 2, subject: 'Data Structures & Algorithms', subjectCode: '21CS32', examType: 'Internal Assessment (40 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-03-30', status: 'Submitted', assignedDate: '2025-03-10', instructions: 'Follow VTU format. Cover modules 1 and 2.', syllabusFileName: 'DSA_Syllabus_2021.pdf', assignedBy: 'Dr. Nandeeswar S B' },
-  { id: 2, facultyId: 3, subject: 'Database Management Systems', subjectCode: '21CS42', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-05', status: 'Pending', assignedDate: '2025-03-12', instructions: 'Include ER diagram questions.', syllabusFileName: 'DBMS_Syllabus_2021.pdf', prevPaperFileName: 'DBMS_PrevYear_2024.pdf', assignedBy: 'Dr. Nandeeswar S B' },
-  { id: 3, facultyId: 4, subject: 'Machine Learning', subjectCode: '21CS52', examType: 'End Semester Exam (100 Marks)', semester: '5th Semester', scheme: '2022 Scheme', dueDate: '2025-04-05', status: 'Revision Required', assignedDate: '2025-03-12', instructions: 'Focus on supervised learning topics.', revisionComment: 'Please add more L3 application-level questions on regression.', assignedBy: 'Dr. Nandeeswar S B' },
-  { id: 4, facultyId: 5, subject: 'Computer Networks', subjectCode: '21CS44', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-10', status: 'Pending', assignedDate: '2025-03-15', assignedBy: 'Dr. Nandeeswar S B' },
-  { id: 5, facultyId: 6, subject: 'Operating Systems', subjectCode: '21CS43', examType: 'Internal Assessment (40 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-08', status: 'Approved', assignedDate: '2025-03-08', assignedBy: 'Dr. Nandeeswar S B' },
-  { id: 6, facultyId: 7, subject: 'Engineering Mathematics', subjectCode: '21MAT31', examType: 'End Semester Exam (100 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-04-12', status: 'Approved', assignedDate: '2025-03-05', syllabusFileName: 'Math_Syllabus_2021.pdf', assignedBy: 'Dr. Nandeeswar S B' },
+  { id: 1, facultyId: 2, hodId: 8, subject: 'Data Structures & Algorithms', subjectCode: '21CS32', examType: 'Internal Assessment (40 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-03-30', status: 'Submitted', assignedDate: '2025-03-10', instructions: 'Follow VTU format. Cover modules 1 and 2.', syllabusFileName: 'DSA_Syllabus_2021.pdf', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
+  { id: 2, facultyId: 3, hodId: 8, subject: 'Database Management Systems', subjectCode: '21CS42', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-05', status: 'Pending', assignedDate: '2025-03-12', instructions: 'Include ER diagram questions.', syllabusFileName: 'DBMS_Syllabus_2021.pdf', prevPaperFileName: 'DBMS_PrevYear_2024.pdf', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
+  { id: 3, facultyId: 4, hodId: 8, subject: 'Machine Learning', subjectCode: '21CS52', examType: 'End Semester Exam (100 Marks)', semester: '5th Semester', scheme: '2022 Scheme', dueDate: '2025-04-05', status: 'Revision Required', assignedDate: '2025-03-12', instructions: 'Focus on supervised learning topics.', revisionComment: 'Please add more L3 application-level questions on regression.', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
+  { id: 4, facultyId: 5, hodId: 8, subject: 'Computer Networks', subjectCode: '21CS44', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-10', status: 'Pending', assignedDate: '2025-03-15', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
+  { id: 5, facultyId: 6, hodId: 8, subject: 'Operating Systems', subjectCode: '21CS43', examType: 'Internal Assessment (40 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-08', status: 'Approved', assignedDate: '2025-03-08', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
+  { id: 6, facultyId: 7, hodId: 8, subject: 'Engineering Mathematics', subjectCode: '21MAT31', examType: 'End Semester Exam (100 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-04-12', status: 'Approved', assignedDate: '2025-03-05', syllabusFileName: 'Math_Syllabus_2021.pdf', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
 ];
 
+// ===================== NOTIFICATIONS =====================
 export const initialNotifications: Notification[] = [
+  // QP Setter notifications (from HOD)
   { id: 1, userId: 2, message: 'New assignment: Data Structures — Internal Exam — Due: 30 March 2025', date: '2025-03-10', read: false, type: 'info' },
-  { id: 2, userId: 4, message: 'Controller requested revision on your ML paper: Please add more L3 questions.', date: '2025-03-20', read: false, type: 'warning' },
-  { id: 3, userId: 1, message: 'Prof. Swati has submitted the Data Structures question paper.', date: '2025-03-18', read: false, type: 'success' },
-  { id: 4, userId: 1, message: "Prof. Kavya's ML paper is pending review — due in 2 days.", date: '2025-03-19', read: true, type: 'warning' },
-  { id: 5, userId: 1, message: 'Prof. Anil Kumar\'s OS paper has been approved.', date: '2025-03-16', read: true, type: 'success' },
+  { id: 2, userId: 4, message: 'HOD requested revision on your ML paper: Please add more L3 questions.', date: '2025-03-20', read: false, type: 'warning' },
+  // HOD notifications
+  { id: 3, userId: 8, message: 'Controller has assigned 3 papers to your department for this examination cycle.', date: '2025-03-10', read: false, type: 'info' },
+  { id: 4, userId: 8, message: 'Prof. Swati has submitted the DSA question paper — awaiting your review.', date: '2025-03-18', read: false, type: 'success' },
+  { id: 5, userId: 8, message: 'Scheme for Machine Learning (End Sem) has been finalized.', date: '2025-03-16', read: true, type: 'info' },
+  { id: 6, userId: 8, message: '2 QP Setters have pending assignments past due date.', date: '2025-03-22', read: false, type: 'warning' },
+  // Controller notifications
+  { id: 7, userId: 1, message: 'Dr. Meena Sharma has reviewed and approved 2 papers from CSE (AI & ML).', date: '2025-03-18', read: false, type: 'success' },
+  { id: 8, userId: 1, message: 'HOD ISE department has 4 pending paper assignments.', date: '2025-03-19', read: true, type: 'warning' },
 ];
 
-// Question bank / suggestions for AI-powered selection
+// ===================== QUESTION BANK =====================
 export const questionSuggestions: Record<string, QuestionOption[]> = {
   'Data Structures & Algorithms': [
     { id: 'qs1', text: 'Explain the concept of recursion with a suitable example.', bloomsLevel: 'L2', coMapping: 'CO1', source: 'syllabus_based' },
