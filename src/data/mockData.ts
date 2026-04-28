@@ -51,8 +51,17 @@ export interface SchemeRow {
   bloomsLevel: string;
 }
 
-export interface Assignment {
+export interface Suggestion {
   id: number;
+  from: string;
+  fromRole: 'controller' | 'hod';
+  message: string;
+  date: string;
+}
+
+export interface Assignment {
+  id: string; // Assessment Exam ID e.g. 1IA_6Sem_May2026_001
+  description?: string;
   facultyId: number;
   hodId?: number;
   subject: string;
@@ -60,6 +69,7 @@ export interface Assignment {
   examType: string;
   semester: string;
   scheme: string;
+  startDate?: string;
   dueDate: string;
   status: 'Pending' | 'Submitted' | 'Approved' | 'Revision Required';
   assignedDate: string;
@@ -67,8 +77,10 @@ export interface Assignment {
   revisionComment?: string;
   syllabusFileName?: string;
   prevPaperFileName?: string;
+  timetableFileName?: string;
   assignedBy?: string;
   assignedByRole?: 'controller' | 'hod';
+  suggestions?: Suggestion[];
 }
 
 export interface Notification {
@@ -78,6 +90,9 @@ export interface Notification {
   date: string;
   read: boolean;
   type?: 'info' | 'success' | 'warning' | 'error';
+  assessmentId?: string;
+  fromName?: string;
+  kind?: 'suggestion' | 'assignment' | 'approval' | 'revision' | 'general';
 }
 
 export interface QuestionItem {
@@ -177,12 +192,11 @@ export const initialSchemes: SchemeEntry[] = [
 
 // ===================== ASSIGNMENTS =====================
 export const initialAssignments: Assignment[] = [
-  { id: 1, facultyId: 2, hodId: 8, subject: 'Data Structures & Algorithms', subjectCode: '21CS32', examType: 'Internal Assessment (40 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-03-30', status: 'Submitted', assignedDate: '2025-03-10', instructions: 'Follow VTU format. Cover modules 1 and 2.', syllabusFileName: 'DSA_Syllabus_2021.pdf', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
-  { id: 2, facultyId: 3, hodId: 8, subject: 'Database Management Systems', subjectCode: '21CS42', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-05', status: 'Pending', assignedDate: '2025-03-12', instructions: 'Include ER diagram questions.', syllabusFileName: 'DBMS_Syllabus_2021.pdf', prevPaperFileName: 'DBMS_PrevYear_2024.pdf', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
-  { id: 3, facultyId: 4, hodId: 8, subject: 'Machine Learning', subjectCode: '21CS52', examType: 'End Semester Exam (100 Marks)', semester: '5th Semester', scheme: '2022 Scheme', dueDate: '2025-04-05', status: 'Revision Required', assignedDate: '2025-03-12', instructions: 'Focus on supervised learning topics.', revisionComment: 'Please add more L3 application-level questions on regression.', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
-  { id: 4, facultyId: 5, hodId: 8, subject: 'Computer Networks', subjectCode: '21CS44', examType: 'End Semester Exam (100 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-10', status: 'Pending', assignedDate: '2025-03-15', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
-  { id: 5, facultyId: 6, hodId: 8, subject: 'Operating Systems', subjectCode: '21CS43', examType: 'Internal Assessment (40 Marks)', semester: '4th Semester', scheme: '2021 Scheme', dueDate: '2025-04-08', status: 'Approved', assignedDate: '2025-03-08', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
-  { id: 6, facultyId: 7, hodId: 8, subject: 'Engineering Mathematics', subjectCode: '21MAT31', examType: 'End Semester Exam (100 Marks)', semester: '3rd Semester', scheme: '2021 Scheme', dueDate: '2025-04-12', status: 'Approved', assignedDate: '2025-03-05', syllabusFileName: 'Math_Syllabus_2021.pdf', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
+  { id: '1IA_6Sem_May2026_001', description: '1st Internal Assessment — 6th Semester CSE AI&ML', facultyId: 2, hodId: 8, subject: 'Data Structures & Algorithms', subjectCode: '21CS32', examType: '1st Internal Assessment (40 Marks)', semester: '6th Semester', scheme: '2021 Scheme', startDate: '2026-05-01', dueDate: '2026-05-15', status: 'Submitted', assignedDate: '2026-04-20', instructions: 'Follow VTU format. Cover modules 1 and 2.', syllabusFileName: 'DSA_Syllabus_2021.pdf', timetableFileName: 'Timetable_6Sem_May2026.pdf', assignedBy: 'Dr. Nandishwar', assignedByRole: 'controller' },
+  { id: '2IA_6Sem_May2026_002', description: '2nd Internal Assessment — 6th Semester CSE AI&ML', facultyId: 4, hodId: 8, subject: 'Machine Learning', subjectCode: '21CS52', examType: '2nd Internal Assessment (40 Marks)', semester: '6th Semester', scheme: '2022 Scheme', startDate: '2026-05-01', dueDate: '2026-05-15', status: 'Revision Required', assignedDate: '2026-04-20', instructions: 'Focus on supervised learning topics.', revisionComment: 'Please add more L3-level application questions in Module 3.', timetableFileName: 'Timetable_6Sem_May2026.pdf', assignedBy: 'Dr. Nandishwar', assignedByRole: 'controller', suggestions: [{ id: 1, from: 'Dr. Nandishwar', fromRole: 'controller', message: 'Please add more L3-level application questions in Module 3.', date: '2026-04-22' }] },
+  { id: 'SRK_6Sem_Jun2026_003', description: 'Semester End Exam — 6th Sem — June 2026', facultyId: 3, hodId: 8, subject: 'Database Management Systems', subjectCode: '21CS42', examType: 'End Semester Exam (100 Marks)', semester: '6th Semester', scheme: '2021 Scheme', startDate: '2026-06-01', dueDate: '2026-05-25', status: 'Pending', assignedDate: '2026-04-22', instructions: 'Include ER diagram questions.', syllabusFileName: 'DBMS_Syllabus_2021.pdf', prevPaperFileName: 'DBMS_PrevYear_2024.pdf', timetableFileName: 'Timetable_6Sem_Jun2026.pdf', assignedBy: 'Dr. Nandishwar', assignedByRole: 'controller' },
+  { id: 'SRK_6Sem_Jun2026_004', description: 'Semester End Exam — 6th Sem — June 2026', facultyId: 5, hodId: 8, subject: 'Computer Networks', subjectCode: '21CS44', examType: 'End Semester Exam (100 Marks)', semester: '6th Semester', scheme: '2021 Scheme', startDate: '2026-06-01', dueDate: '2026-05-25', status: 'Approved', assignedDate: '2026-04-22', timetableFileName: 'Timetable_6Sem_Jun2026.pdf', assignedBy: 'Dr. Nandishwar', assignedByRole: 'controller' },
+  { id: 'CIE_T6_5Sem_Apr2026_005', description: 'CIE Test 6 — 5th Sem CSE AI&ML', facultyId: 6, hodId: 8, subject: 'Operating Systems', subjectCode: '21CS43', examType: 'CIE Test (20 Marks)', semester: '5th Semester', scheme: '2021 Scheme', startDate: '2026-04-25', dueDate: '2026-04-30', status: 'Pending', assignedDate: '2026-04-15', assignedBy: 'Dr. Meena Sharma', assignedByRole: 'hod' },
 ];
 
 // ===================== NOTIFICATIONS =====================
