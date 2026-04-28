@@ -28,8 +28,8 @@ export default function ControllerDashboard() {
     submitted: assignments.filter(a => a.status === 'Submitted').length,
   };
 
-  const handlePost = (assignmentId: string, facultyId: number, facultyName: string, msg: string) => {
-    addSuggestion(assignmentId, 'Dr. Nandishwar', 'controller', msg);
+  const handlePost = (assessmentId: string, facultyId: number, facultyName: string, msg: string) => {
+    addSuggestion(assessmentId, 'Dr. Nandishwar', 'controller', msg);
     addNotification({
       userId: facultyId,
       message: msg,
@@ -40,7 +40,7 @@ export default function ControllerDashboard() {
       kind: 'suggestion',
       fromName: 'Dr. Nandishwar (Controller)',
     });
-    toast({ title: 'Suggestion sent', description: `Suggestion sent to ${facultyName} for ${assignmentId}` });
+    toast({ title: 'Suggestion sent', description: `Suggestion sent to ${facultyName} for ${assessmentId}` });
     setOpenSuggestion(null);
   };
 
