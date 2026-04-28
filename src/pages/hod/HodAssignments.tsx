@@ -38,7 +38,15 @@ export default function HodAssignments() {
     e.preventDefault();
     if (!selectedSetter) return;
     const setter = mySetters.find(s => s.id === selectedSetter);
+    const semNum = semester.match(/\d+/)?.[0] || 'X';
+    const dt = new Date();
+    const month = dt.toLocaleString('en-US', { month: 'short' });
+    const year = dt.getFullYear();
+    const seq = String(assignments.length + 1).padStart(3, '0');
+    const examTag = examType.includes('Internal') ? 'IA' : examType.includes('CIE') ? 'CIE' : 'SRK';
+    const id = `${examTag}_${semNum}Sem_${month}${year}_${seq}`;
     addAssignment({
+      id,
       facultyId: selectedSetter,
       hodId: currentUser.id,
       subject, subjectCode, examType, semester, scheme, dueDate,
@@ -51,11 +59,11 @@ export default function HodAssignments() {
     });
     addNotification({
       userId: selectedSetter,
-      message: `New assignment from HOD: ${subject} — ${examType} — Due: ${dueDate}`,
+      message: `New assignment from HOD [${id}]: ${subject} — ${examType} — Due: ${dueDate}`,
       date: new Date().toISOString().split('T')[0],
-      read: false, type: 'info',
+      read: false, type: 'info', assessmentId: id, kind: 'assignment', fromName: currentUser.name,
     });
-    toast({ title: 'Assignment Sent!', description: `Assigned to ${setter?.name}` });
+    toast({ title: 'Assignment Sent!', description: `${id} → ${setter?.name}` });
     setShowAssignForm(false);
     setSelectedSetter(null); setSubject(''); setSubjectCode(''); setExamType(''); setSemester(''); setScheme(''); setDueDate(''); setInstructions(''); setSyllabusFile('');
   };
