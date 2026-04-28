@@ -1,8 +1,9 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useApp } from '@/contexts/AppContext';
 import { StatusBadge } from '@/components/StatusBadge';
+import { AssessmentBadge, getDueDateColor, getDueDateLabel } from '@/components/AssessmentBadge';
 import { useNavigate } from 'react-router-dom';
-import { Clock, FileText, AlertTriangle, BookOpen, CheckCircle, TrendingUp } from 'lucide-react';
+import { Clock, FileText, AlertTriangle, BookOpen, CheckCircle, TrendingUp, Calendar, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import controllerPhoto from '@/assets/controller-photo.jpg';
 
@@ -81,23 +82,21 @@ export default function FacultyDashboard() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {myAssignments.map(a => {
-            const daysLeft = getDaysLeft(a.dueDate);
+            const dueColor = getDueDateColor(a.dueDate);
             return (
               <div key={a.id} className="bg-card border rounded-xl p-5 hover:shadow-lg transition-all">
-                <div className="flex justify-between items-start mb-3">
-                  <h3 className="font-semibold text-foreground text-sm">{a.subject}</h3>
+                <div className="flex justify-between items-start mb-3 gap-2 flex-wrap">
+                  <AssessmentBadge id={a.id} />
                   <StatusBadge status={a.status} />
                 </div>
+                <h3 className="font-semibold text-foreground text-sm">{a.subject}</h3>
                 <p className="text-xs text-muted-foreground mb-2">{a.examType}</p>
                 <div className="flex items-center gap-2 text-xs mb-3">
-                  <Clock className="h-3 w-3 text-muted-foreground" />
-                  <span className={daysLeft <= 3 ? 'text-destructive font-medium' : 'text-muted-foreground'}>
-                    {daysLeft > 0 ? `${daysLeft} days left` : 'Overdue'}
-                  </span>
+                  <Clock className="h-3 w-3" style={{ color: dueColor }} />
+                  <span style={{ color: dueColor, fontWeight: 600 }}>{getDueDateLabel(a.dueDate)}</span>
                   <span className="text-muted-foreground">• Due: {a.dueDate}</span>
                 </div>
 
-                {/* Assigned by info */}
                 {a.assignedBy && (
                   <div className="flex items-center gap-2 mb-3 bg-secondary/30 rounded-lg p-2">
                     <img src={controllerPhoto} alt="Controller" className="h-6 w-6 rounded-md object-cover" />
@@ -108,8 +107,7 @@ export default function FacultyDashboard() {
                   </div>
                 )}
 
-                {/* Syllabus/Previous paper info */}
-                {(a.syllabusFileName || a.prevPaperFileName) && (
+                {(a.syllabusFileName || a.prevPaperFileName || a.timetableFileName) && (
                   <div className="flex gap-2 mb-3 flex-wrap">
                     {a.syllabusFileName && (
                       <span className="text-[10px] bg-accent/10 text-accent px-2 py-1 rounded flex items-center gap-1">
@@ -121,6 +119,22 @@ export default function FacultyDashboard() {
                         <FileText className="h-3 w-3" /> {a.prevPaperFileName}
                       </span>
                     )}
+                    {a.timetableFileName && (
+                      <span className="text-[10px] bg-success/10 text-success px-2 py-1 rounded flex items-center gap-1">
+                        <Calendar className="h-3 w-3" /> {a.timetableFileName}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {a.suggestions && a.suggestions.length > 0 && (
+                  <div className="rounded-lg p-2 mb-3" style={{ background: '#FFFBEB', borderLeft: '4px solid #E8A020' }}>
+                    <div className="flex items-center gap-1 mb-1">
+                      <MessageSquare className="h-3 w-3 text-accent" />
+                      <span className="text-[10px] font-semibold text-foreground">{a.suggestions.length} suggestion(s)</span>
+                    </div>
+                    <p className="text-[11px] text-foreground italic">"{a.suggestions[a.suggestions.length - 1].message}"</p>
+                    <p className="text-[9px] text-muted-foreground mt-0.5">— {a.suggestions[a.suggestions.length - 1].from}</p>
                   </div>
                 )}
 
@@ -138,7 +152,12 @@ export default function FacultyDashboard() {
                   <p className="text-[10px] text-muted-foreground mb-3 italic">📋 {a.instructions}</p>
                 )}
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
+                  {a.timetableFileName && (
+                    <Button variant="outline" size="sm" className="text-xs h-8">
+                      <Calendar className="h-3 w-3 mr-1" /> View Timetable
+                    </Button>
+                  )}
                   {a.syllabusFileName && (
                     <Button variant="outline" size="sm" className="text-xs h-8">
                       <BookOpen className="h-3 w-3 mr-1" /> View Syllabus

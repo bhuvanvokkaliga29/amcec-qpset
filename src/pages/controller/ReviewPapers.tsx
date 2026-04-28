@@ -10,7 +10,7 @@ import { CheckCircle, RotateCcw, FileText, Clock } from 'lucide-react';
 export default function ReviewPapers() {
   const { assignments, updateAssignment, addNotification } = useApp();
   const { toast } = useToast();
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [comment, setComment] = useState('');
   const [showRevisionBox, setShowRevisionBox] = useState(false);
 
@@ -18,19 +18,19 @@ export default function ReviewPapers() {
   const selected = assignments.find(a => a.id === selectedId);
   const faculty = selected ? users.find(u => u.id === selected.facultyId) : null;
 
-  const handleApprove = (id: number) => {
+  const handleApprove = (id: string) => {
     updateAssignment(id, { status: 'Approved' });
     const a = assignments.find(x => x.id === id)!;
-    addNotification({ userId: a.facultyId, message: `Your ${a.subject} paper has been approved! ✅`, date: new Date().toISOString().split('T')[0], read: false, type: 'success' });
+    addNotification({ userId: a.facultyId, message: `Your ${a.subject} paper has been approved! ✅`, date: new Date().toISOString().split('T')[0], read: false, type: 'success', assessmentId: a.id, kind: 'approval' });
     toast({ title: 'Paper Approved', description: `${a.subject} paper approved successfully.` });
     setSelectedId(null);
   };
 
-  const handleRevision = (id: number) => {
+  const handleRevision = (id: string) => {
     if (!comment.trim()) return;
     updateAssignment(id, { status: 'Revision Required', revisionComment: comment });
     const a = assignments.find(x => x.id === id)!;
-    addNotification({ userId: a.facultyId, message: `Controller requested revision on your ${a.subject} paper: ${comment}`, date: new Date().toISOString().split('T')[0], read: false, type: 'warning' });
+    addNotification({ userId: a.facultyId, message: `Controller requested revision on your ${a.subject} paper: ${comment}`, date: new Date().toISOString().split('T')[0], read: false, type: 'warning', assessmentId: a.id, kind: 'revision' });
     toast({ title: 'Revision Requested', description: `Revision request sent for ${a.subject}.` });
     setComment('');
     setShowRevisionBox(false);

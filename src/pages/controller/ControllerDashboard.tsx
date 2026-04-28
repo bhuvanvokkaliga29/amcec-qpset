@@ -1,15 +1,22 @@
-import { FileText, Clock, CheckCircle, AlertTriangle, ArrowRight, Users } from 'lucide-react';
+import { useState } from 'react';
+import { FileText, Clock, CheckCircle, AlertTriangle, ArrowRight, Users, Eye, MessageSquare, Download } from 'lucide-react';
 import { StatCard } from '@/components/StatCard';
 import { StatusBadge } from '@/components/StatusBadge';
+import { AssessmentBadge, getDueDateColor, getDueDateLabel } from '@/components/AssessmentBadge';
+import { SuggestionBox } from '@/components/SuggestionBox';
 import { useApp } from '@/contexts/AppContext';
 import { users } from '@/data/mockData';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { downloadPaperDocx } from '@/lib/downloadPaper';
 import controllerPhoto from '@/assets/controller-photo.jpg';
 
 export default function ControllerDashboard() {
-  const { assignments } = useApp();
+  const { assignments, addNotification, addSuggestion } = useApp();
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const [openSuggestion, setOpenSuggestion] = useState<string | null>(null);
 
   const hods = users.filter(u => u.role === 'hod');
 
@@ -21,9 +28,24 @@ export default function ControllerDashboard() {
     submitted: assignments.filter(a => a.status === 'Submitted').length,
   };
 
+  const handlePost = (assessmentId: string, facultyId: number, facultyName: string, msg: string) => {
+    addSuggestion(assessmentId, 'Dr. Nandishwar', 'controller', msg);
+    addNotification({
+      userId: facultyId,
+      message: msg,
+      date: new Date().toISOString().split('T')[0],
+      read: false,
+      type: 'warning',
+      assessmentId,
+      kind: 'suggestion',
+      fromName: 'Dr. Nandishwar (Controller)',
+    });
+    toast({ title: 'Suggestion sent', description: `Suggestion sent to ${facultyName} for ${assessmentId}` });
+    setOpenSuggestion(null);
+  };
+
   return (
     <div className="space-y-6">
-      {/* Welcome section */}
       <div className="bg-primary rounded-xl p-6 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -41,7 +63,6 @@ export default function ControllerDashboard() {
         </div>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard title="Total Assigned" value={stats.total} icon={FileText} />
         <StatCard title="Pending Review" value={stats.pending + stats.submitted} icon={Clock} color="text-warning" />
@@ -50,11 +71,10 @@ export default function ControllerDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Quick Actions */}
         <div className="bg-card rounded-xl border p-5 space-y-3">
           <h2 className="font-serif text-base font-semibold text-foreground">Quick Actions</h2>
           <Button className="w-full justify-between bg-accent hover:bg-accent/90 text-accent-foreground" onClick={() => navigate('/controller/assign')}>
-            Assign to HOD <ArrowRight className="h-4 w-4" />
+            New Assignment <ArrowRight className="h-4 w-4" />
           </Button>
           <Button variant="outline" className="w-full justify-between" onClick={() => navigate('/controller/review')}>
             Review Papers <ArrowRight className="h-4 w-4" />
@@ -65,7 +85,6 @@ export default function ControllerDashboard() {
           </Button>
         </div>
 
-        {/* Status Summary */}
         <div className="bg-card rounded-xl border p-5">
           <h2 className="font-serif text-base font-semibold text-foreground mb-4">Paper Status Summary</h2>
           <div className="space-y-3">
@@ -84,19 +103,8 @@ export default function ControllerDashboard() {
               </div>
             ))}
           </div>
-          <div className="mt-4 flex gap-1 h-2 rounded-full overflow-hidden bg-muted">
-            {stats.total > 0 && (
-              <>
-                <div className="bg-warning" style={{ width: `${(stats.pending / stats.total) * 100}%` }} />
-                <div className="bg-accent" style={{ width: `${(stats.submitted / stats.total) * 100}%` }} />
-                <div className="bg-success" style={{ width: `${(stats.approved / stats.total) * 100}%` }} />
-                <div className="bg-destructive" style={{ width: `${(stats.revision / stats.total) * 100}%` }} />
-              </>
-            )}
-          </div>
         </div>
 
-        {/* HOD overview */}
         <div className="bg-card rounded-xl border p-5">
           <h2 className="font-serif text-base font-semibold text-foreground mb-3">Department HODs</h2>
           <div className="space-y-3">
@@ -122,39 +130,79 @@ export default function ControllerDashboard() {
         </div>
       </div>
 
-      {/* Recent Activity Table */}
+      {/* Full data table */}
       <div className="bg-card rounded-xl border overflow-hidden">
         <div className="p-4 border-b flex items-center justify-between">
-          <h2 className="font-serif text-base font-semibold text-foreground">Recent Activity</h2>
+          <h2 className="font-serif text-base font-semibold text-foreground">All Assigned Question Papers</h2>
           <Button variant="ghost" size="sm" className="text-xs text-accent" onClick={() => navigate('/controller/reports')}>
-            View All <ArrowRight className="h-3 w-3 ml-1" />
+            View Reports <ArrowRight className="h-3 w-3 ml-1" />
           </Button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[900px]">
             <thead>
               <tr className="border-b bg-muted/30">
-                <th className="text-left p-3 font-medium text-muted-foreground text-xs">HOD / Dept</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs sticky left-0 bg-muted/30 z-10">Assessment ID</th>
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">QP Setter</th>
-                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Subject</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Affiliation</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Course</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Due Date</th>
                 <th className="text-left p-3 font-medium text-muted-foreground text-xs">Status</th>
-                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Due</th>
+                <th className="text-left p-3 font-medium text-muted-foreground text-xs">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {assignments.slice(0, 6).map(a => {
-                const hod = users.find(u => u.id === a.hodId);
+              {assignments.map(a => {
                 const setter = users.find(u => u.id === a.facultyId);
+                const hod = users.find(u => u.id === a.hodId);
+                const aff = setter?.hodId ? hod?.dept : (hod?.dept || '—');
+                const dueColor = getDueDateColor(a.dueDate);
                 return (
-                  <tr key={a.id} className="border-b last:border-0 hover:bg-muted/20 transition-colors">
-                    <td className="p-3 text-xs font-medium">{hod?.name || '—'}<br/><span className="text-muted-foreground">{hod?.dept}</span></td>
-                    <td className="p-3 text-xs text-muted-foreground">{setter?.name || '—'}</td>
-                    <td className="p-3 text-xs text-muted-foreground">{a.subject}</td>
-                    <td className="p-3"><StatusBadge status={a.status} /></td>
-                    <td className="p-3 text-xs text-muted-foreground">{a.dueDate}</td>
-                  </tr>
+                  <>
+                    <tr key={a.id} className="border-b hover:bg-muted/20 transition-colors">
+                      <td className="p-3 sticky left-0 bg-card z-10"><AssessmentBadge id={a.id} /></td>
+                      <td className="p-3 text-xs">{setter?.name || <span className="text-muted-foreground italic">Unassigned</span>}</td>
+                      <td className="p-3 text-xs text-muted-foreground">{aff || '—'}</td>
+                      <td className="p-3 text-xs">
+                        <p className="font-medium">{a.subjectCode}</p>
+                        <p className="text-[10px] text-muted-foreground">{a.subject}</p>
+                      </td>
+                      <td className="p-3 text-xs">
+                        <span style={{ color: dueColor, fontWeight: 600 }}>{getDueDateLabel(a.dueDate)}</span>
+                        <p className="text-[10px] text-muted-foreground">{a.dueDate}</p>
+                      </td>
+                      <td className="p-3"><StatusBadge status={a.status} /></td>
+                      <td className="p-3">
+                        <div className="flex items-center gap-1">
+                          <Button size="icon" variant="ghost" className="h-7 w-7" title="Preview" onClick={() => navigate('/controller/review')}>
+                            <Eye className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button size="icon" variant="ghost" className="h-7 w-7" title="Suggestion / Review" onClick={() => setOpenSuggestion(openSuggestion === a.id ? null : a.id)}>
+                            <MessageSquare className="h-3.5 w-3.5 text-accent" />
+                          </Button>
+                          <Button size="icon" variant="ghost" className="h-7 w-7" title="Download Word" onClick={() => downloadPaperDocx(a, setter?.name || 'Unassigned')}>
+                            <Download className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                    {openSuggestion === a.id && (
+                      <tr>
+                        <td colSpan={7} className="p-3 bg-muted/10">
+                          <SuggestionBox
+                            toName={setter?.name || 'Faculty'}
+                            onCancel={() => setOpenSuggestion(null)}
+                            onPost={(msg) => handlePost(a.id, a.facultyId, setter?.name || 'Faculty', msg)}
+                          />
+                        </td>
+                      </tr>
+                    )}
+                  </>
                 );
               })}
+              {assignments.length === 0 && (
+                <tr><td colSpan={7} className="p-6 text-center text-muted-foreground text-sm">No assignments yet.</td></tr>
+              )}
             </tbody>
           </table>
         </div>
