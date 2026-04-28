@@ -6,8 +6,9 @@ interface AppContextType {
   notifications: Notification[];
   courses: Course[];
   schemes: SchemeEntry[];
-  addAssignment: (a: Omit<Assignment, 'id'>) => void;
-  updateAssignment: (id: number, updates: Partial<Assignment>) => void;
+  addAssignment: (a: Assignment) => void;
+  updateAssignment: (id: string, updates: Partial<Assignment>) => void;
+  addSuggestion: (id: string, from: string, fromRole: 'controller' | 'hod', message: string) => void;
   addNotification: (n: Omit<Notification, 'id'>) => void;
   markNotificationRead: (id: number) => void;
   getAssignmentsForFaculty: (facultyId: number) => Assignment[];
@@ -34,12 +35,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [courses, setCourses] = useState<Course[]>(initialCourses);
   const [schemes, setSchemes] = useState<SchemeEntry[]>(initialSchemes);
 
-  const addAssignment = useCallback((a: Omit<Assignment, 'id'>) => {
-    setAssignments(prev => [...prev, { ...a, id: prev.length + 1 }]);
+  const addAssignment = useCallback((a: Assignment) => {
+    setAssignments(prev => [...prev, a]);
   }, []);
 
-  const updateAssignment = useCallback((id: number, updates: Partial<Assignment>) => {
+  const updateAssignment = useCallback((id: string, updates: Partial<Assignment>) => {
     setAssignments(prev => prev.map(a => a.id === id ? { ...a, ...updates } : a));
+  }, []);
+
+  const addSuggestion = useCallback((id: string, from: string, fromRole: 'controller' | 'hod', message: string) => {
+    setAssignments(prev => prev.map(a => {
+      if (a.id !== id) return a;
+      const next = [...(a.suggestions || []), { id: (a.suggestions?.length || 0) + 1, from, fromRole, message, date: new Date().toISOString().split('T')[0] }];
+      return { ...a, suggestions: next };
+    }));
   }, []);
 
   const addNotification = useCallback((n: Omit<Notification, 'id'>) => {
@@ -85,7 +94,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider value={{
       assignments, notifications, courses, schemes,
-      addAssignment, updateAssignment, addNotification, markNotificationRead,
+      addAssignment, updateAssignment, addSuggestion, addNotification, markNotificationRead,
       getAssignmentsForFaculty, getAssignmentsForHod, getNotificationsForUser,
       addCourse, updateCourse, deleteCourse, addScheme, updateScheme
     }}>
