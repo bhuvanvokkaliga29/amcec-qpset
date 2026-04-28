@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Home, BookOpen, Users, ClipboardList, PenTool, Eye, FileText, Bell, LogOut } from 'lucide-react';
+import { Home, BookOpen, Users, ClipboardList, PenTool, Eye, FileText, LogOut, Activity } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { AppFooter } from '@/components/AppLayout';
@@ -12,6 +12,7 @@ const hodNav = [
   { title: 'Register Courses', url: '/hod/register-courses', icon: BookOpen },
   { title: 'Register QP Setters', url: '/hod/register-qpsetters', icon: Users },
   { title: 'My Assignments', url: '/hod/assignments', icon: ClipboardList },
+  { title: 'My Dept Assignments', url: '/hod/my-department', icon: Activity },
   { title: 'Create Paper', url: '/hod/create-paper', icon: PenTool },
   { title: 'Preview Paper', url: '/hod/preview-paper', icon: Eye },
   { title: 'Scheme', url: '/hod/scheme', icon: FileText },

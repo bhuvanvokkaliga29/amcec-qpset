@@ -19,6 +19,7 @@ import RegisterCourses from "@/pages/hod/RegisterCourses";
 import RegisterQPSetters from "@/pages/hod/RegisterQPSetters";
 import HodAssignments from "@/pages/hod/HodAssignments";
 import HodScheme from "@/pages/hod/HodScheme";
+import HodMyDepartment from "@/pages/hod/HodMyDepartment";
 import FacultyDashboard from "@/pages/faculty/FacultyDashboard";
 import FacultyAssignments from "@/pages/faculty/FacultyAssignments";
 import CreatePaper from "@/pages/faculty/CreatePaper";
@@ -60,6 +61,7 @@ function AppRoutes() {
       <Route path="/hod/register-courses" element={<ProtectedRoute requiredRole="hod"><HodLayout><RegisterCourses /></HodLayout></ProtectedRoute>} />
       <Route path="/hod/register-qpsetters" element={<ProtectedRoute requiredRole="hod"><HodLayout><RegisterQPSetters /></HodLayout></ProtectedRoute>} />
       <Route path="/hod/assignments" element={<ProtectedRoute requiredRole="hod"><HodLayout><HodAssignments /></HodLayout></ProtectedRoute>} />
+      <Route path="/hod/my-department" element={<ProtectedRoute requiredRole="hod"><HodLayout><HodMyDepartment /></HodLayout></ProtectedRoute>} />
       <Route path="/hod/create-paper" element={<ProtectedRoute requiredRole="hod"><HodLayout><CreatePaper /></HodLayout></ProtectedRoute>} />
       <Route path="/hod/preview-paper" element={<ProtectedRoute requiredRole="hod"><HodLayout><PreviewPaper /></HodLayout></ProtectedRoute>} />
       <Route path="/hod/scheme" element={<ProtectedRoute requiredRole="hod"><HodLayout><HodScheme /></HodLayout></ProtectedRoute>} />
