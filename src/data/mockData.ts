@@ -15,6 +15,10 @@ export interface User {
   joinDate?: string;
   designation?: string;
   hodId?: number; // which HOD this qpsetter belongs to
+  affiliation?: 'internal' | 'external'; // internal = AMCEC faculty, external = visiting/outside paper setter
+  college?: string; // for external faculty
+  registeredBy?: string; // who created the login (controller/hod name)
+  registeredOn?: string;
 }
 
 export interface Course {
