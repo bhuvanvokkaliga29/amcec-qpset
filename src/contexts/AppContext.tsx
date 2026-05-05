@@ -6,6 +6,8 @@ interface AppContextType {
   notifications: Notification[];
   courses: Course[];
   schemes: SchemeEntry[];
+  allUsers: User[];
+  addUser: (u: Omit<User, 'id'>) => User;
   addAssignment: (a: Assignment) => void;
   updateAssignment: (id: string, updates: Partial<Assignment>) => void;
   addSuggestion: (id: string, from: string, fromRole: 'controller' | 'hod', message: string) => void;
