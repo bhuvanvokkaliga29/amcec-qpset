@@ -13,6 +13,7 @@ import ControllerDashboard from "@/pages/controller/ControllerDashboard";
 import AssignPaper from "@/pages/controller/AssignPaper";
 import ManageHods from "@/pages/controller/ManageHods";
 import ReviewPapers from "@/pages/controller/ReviewPapers";
+import FacultyRegistry from "@/pages/controller/FacultyRegistry";
 import Reports from "@/pages/controller/Reports";
 import HodDashboard from "@/pages/hod/HodDashboard";
 import RegisterCourses from "@/pages/hod/RegisterCourses";
@@ -53,6 +54,7 @@ function AppRoutes() {
       <Route path="/controller/dashboard" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><ControllerDashboard /></ControllerLayout></ProtectedRoute>} />
       <Route path="/controller/assign" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><AssignPaper /></ControllerLayout></ProtectedRoute>} />
       <Route path="/controller/hods" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><ManageHods /></ControllerLayout></ProtectedRoute>} />
+      <Route path="/controller/faculty" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><FacultyRegistry /></ControllerLayout></ProtectedRoute>} />
       <Route path="/controller/review" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><ReviewPapers /></ControllerLayout></ProtectedRoute>} />
       <Route path="/controller/reports" element={<ProtectedRoute requiredRole="controller"><ControllerLayout><Reports /></ControllerLayout></ProtectedRoute>} />
 

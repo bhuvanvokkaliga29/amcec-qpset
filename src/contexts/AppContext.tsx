@@ -1,11 +1,13 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { Assignment, Notification, Course, SchemeEntry, initialAssignments, initialNotifications, initialCourses, initialSchemes } from '@/data/mockData';
+import { Assignment, Notification, Course, SchemeEntry, User, users as seedUsers, initialAssignments, initialNotifications, initialCourses, initialSchemes } from '@/data/mockData';
 
 interface AppContextType {
   assignments: Assignment[];
   notifications: Notification[];
   courses: Course[];
   schemes: SchemeEntry[];
+  allUsers: User[];
+  addUser: (u: Omit<User, 'id'>) => User;
   addAssignment: (a: Assignment) => void;
   updateAssignment: (id: string, updates: Partial<Assignment>) => void;
   addSuggestion: (id: string, from: string, fromRole: 'controller' | 'hod', message: string) => void;
@@ -34,6 +36,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
   const [courses, setCourses] = useState<Course[]>(initialCourses);
   const [schemes, setSchemes] = useState<SchemeEntry[]>(initialSchemes);
+  const [allUsers, setAllUsers] = useState<User[]>(seedUsers);
+
+  const addUser = useCallback((u: Omit<User, 'id'>) => {
+    const newUser: User = { ...u, id: Date.now() };
+    setAllUsers(prev => [...prev, newUser]);
+    seedUsers.push(newUser); // keep AuthContext in sync (it reads `users` directly)
+    return newUser;
+  }, []);
 
   const addAssignment = useCallback((a: Assignment) => {
     setAssignments(prev => [...prev, a]);
@@ -93,7 +103,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   return (
     <AppContext.Provider value={{
-      assignments, notifications, courses, schemes,
+      assignments, notifications, courses, schemes, allUsers, addUser,
       addAssignment, updateAssignment, addSuggestion, addNotification, markNotificationRead,
       getAssignmentsForFaculty, getAssignmentsForHod, getNotificationsForUser,
       addCourse, updateCourse, deleteCourse, addScheme, updateScheme

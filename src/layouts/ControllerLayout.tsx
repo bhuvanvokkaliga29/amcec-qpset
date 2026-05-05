@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Home, ClipboardList, Users, FileCheck, BarChart3, LogOut } from 'lucide-react';
+import { Home, ClipboardList, Users, FileCheck, BarChart3, LogOut, UserPlus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { AppFooter } from '@/components/AppLayout';
@@ -11,6 +11,7 @@ const controllerNav = [
   { title: 'Dashboard', url: '/controller/dashboard', icon: Home },
   { title: 'Assign to HOD', url: '/controller/assign', icon: ClipboardList },
   { title: 'Manage HODs', url: '/controller/hods', icon: Users },
+  { title: 'Faculty Registry', url: '/controller/faculty', icon: UserPlus },
   { title: 'Review & Approve', url: '/controller/review', icon: FileCheck },
   { title: 'Reports', url: '/controller/reports', icon: BarChart3 },
 ];

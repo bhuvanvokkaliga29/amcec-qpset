@@ -15,6 +15,10 @@ export interface User {
   joinDate?: string;
   designation?: string;
   hodId?: number; // which HOD this qpsetter belongs to
+  affiliation?: 'internal' | 'external'; // internal = AMCEC faculty, external = visiting/outside paper setter
+  college?: string; // for external faculty
+  registeredBy?: string; // who created the login (controller/hod name)
+  registeredOn?: string;
 }
 
 export interface Course {
@@ -149,13 +153,17 @@ export const users: User[] = [
   { id: 8, username: 'hod_cse', password: 'hod@2024', role: 'hod', name: 'Dr. Meena Sharma', dept: 'CSE (AI & ML)', title: 'HOD & QP Coordinator', email: 'meena@amcec.edu.in', phone: '+91 98765 88888', qualification: 'Ph.D. in AI', experience: '12 years' },
   { id: 9, username: 'hod_ise', password: 'hod@2024', role: 'hod', name: 'Dr. Rajesh Verma', dept: 'ISE', title: 'HOD & QP Coordinator', email: 'rajesh@amcec.edu.in', phone: '+91 98765 99999', qualification: 'Ph.D. in Software Engineering', experience: '14 years' },
 
-  // QP Setters (Faculty) under HOD CSE (id=8)
-  { id: 2, username: 'swati', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Swati', subject: 'Data Structures & Algorithms', subjectCode: '21CS32', email: 'swati@amcec.edu.in', phone: '+91 98765 11111', qualification: 'M.Tech in CSE', experience: '8 years', joinDate: '2017-06-15', designation: 'Assistant Professor', hodId: 8 },
-  { id: 3, username: 'ramakrishna', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Ram Krishna', subject: 'Database Management Systems', subjectCode: '21CS42', email: 'ramkrishna@amcec.edu.in', phone: '+91 98765 22222', qualification: 'M.Tech in CSE', experience: '10 years', joinDate: '2015-08-01', designation: 'Associate Professor', hodId: 8 },
-  { id: 4, username: 'kavya', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Kavya', subject: 'Machine Learning', subjectCode: '21CS52', email: 'kavya@amcec.edu.in', phone: '+91 98765 33333', qualification: 'Ph.D. in AI & ML', experience: '6 years', joinDate: '2019-01-10', designation: 'Assistant Professor', hodId: 8 },
-  { id: 5, username: 'srinivas', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Srinivas', subject: 'Computer Networks', subjectCode: '21CS44', email: 'srinivas@amcec.edu.in', phone: '+91 98765 44444', qualification: 'M.Tech in Networks', experience: '12 years', joinDate: '2013-07-20', designation: 'Associate Professor', hodId: 8 },
-  { id: 6, username: 'anilkumar', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Anil Kumar', subject: 'Operating Systems', subjectCode: '21CS43', email: 'anilkumar@amcec.edu.in', phone: '+91 98765 55555', qualification: 'M.Tech in CSE', experience: '9 years', joinDate: '2016-06-01', designation: 'Assistant Professor', hodId: 8 },
-  { id: 7, username: 'ramani', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Ramani', subject: 'Engineering Mathematics', subjectCode: '21MAT31', email: 'ramani@amcec.edu.in', phone: '+91 98765 66666', qualification: 'Ph.D. in Mathematics', experience: '14 years', joinDate: '2011-03-15', designation: 'Professor', hodId: 8 },
+  // QP Setters (Faculty) under HOD CSE (id=8) — INTERNAL (AMCEC)
+  { id: 2, username: 'swati', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Swati', subject: 'Data Structures & Algorithms', subjectCode: '21CS32', email: 'swati@amcec.edu.in', phone: '+91 98765 11111', qualification: 'M.Tech in CSE', experience: '8 years', joinDate: '2017-06-15', designation: 'Assistant Professor', hodId: 8, affiliation: 'internal', college: 'AMC Engineering College' },
+  { id: 3, username: 'ramakrishna', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Ram Krishna', subject: 'Database Management Systems', subjectCode: '21CS42', email: 'ramkrishna@amcec.edu.in', phone: '+91 98765 22222', qualification: 'M.Tech in CSE', experience: '10 years', joinDate: '2015-08-01', designation: 'Associate Professor', hodId: 8, affiliation: 'internal', college: 'AMC Engineering College' },
+  { id: 4, username: 'kavya', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Kavya', subject: 'Machine Learning', subjectCode: '21CS52', email: 'kavya@amcec.edu.in', phone: '+91 98765 33333', qualification: 'Ph.D. in AI & ML', experience: '6 years', joinDate: '2019-01-10', designation: 'Assistant Professor', hodId: 8, affiliation: 'internal', college: 'AMC Engineering College' },
+  { id: 5, username: 'srinivas', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Srinivas', subject: 'Computer Networks', subjectCode: '21CS44', email: 'srinivas@amcec.edu.in', phone: '+91 98765 44444', qualification: 'M.Tech in Networks', experience: '12 years', joinDate: '2013-07-20', designation: 'Associate Professor', hodId: 8, affiliation: 'internal', college: 'AMC Engineering College' },
+  { id: 6, username: 'anilkumar', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Anil Kumar', subject: 'Operating Systems', subjectCode: '21CS43', email: 'anilkumar@amcec.edu.in', phone: '+91 98765 55555', qualification: 'M.Tech in CSE', experience: '9 years', joinDate: '2016-06-01', designation: 'Assistant Professor', hodId: 8, affiliation: 'internal', college: 'AMC Engineering College' },
+  { id: 7, username: 'ramani', password: 'faculty@123', role: 'qpsetter', name: 'Prof. Ramani', subject: 'Engineering Mathematics', subjectCode: '21MAT31', email: 'ramani@amcec.edu.in', phone: '+91 98765 66666', qualification: 'Ph.D. in Mathematics', experience: '14 years', joinDate: '2011-03-15', designation: 'Professor', hodId: 8, affiliation: 'internal', college: 'AMC Engineering College' },
+
+  // EXTERNAL paper setters (visiting from other colleges)
+  { id: 20, username: 'ext_prasad', password: 'ext@2024', role: 'qpsetter', name: 'Dr. K. Prasad', subject: 'Compiler Design', subjectCode: '21CS62', email: 'prasad@bmsce.ac.in', phone: '+91 98111 22233', qualification: 'Ph.D. in Computer Science', experience: '18 years', designation: 'Professor', hodId: 8, affiliation: 'external', college: 'BMS College of Engineering', registeredBy: 'Dr. Nandishwar', registeredOn: '2026-04-10' },
+  { id: 21, username: 'ext_lakshmi', password: 'ext@2024', role: 'qpsetter', name: 'Dr. Lakshmi Narayan', subject: 'Cloud Computing', subjectCode: '21CS72', email: 'lakshmi@rvce.edu.in', phone: '+91 98222 33344', qualification: 'Ph.D. in Distributed Systems', experience: '20 years', designation: 'Professor', hodId: 8, affiliation: 'external', college: 'RV College of Engineering', registeredBy: 'Dr. Nandishwar', registeredOn: '2026-04-12' },
 ];
 
 // ===================== COURSES =====================
