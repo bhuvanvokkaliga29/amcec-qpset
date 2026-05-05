@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { Assignment, Notification, Course, SchemeEntry, initialAssignments, initialNotifications, initialCourses, initialSchemes } from '@/data/mockData';
+import { Assignment, Notification, Course, SchemeEntry, User, users as seedUsers, initialAssignments, initialNotifications, initialCourses, initialSchemes } from '@/data/mockData';
 
 interface AppContextType {
   assignments: Assignment[];
