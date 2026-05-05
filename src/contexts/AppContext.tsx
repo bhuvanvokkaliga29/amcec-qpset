@@ -103,7 +103,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   return (
     <AppContext.Provider value={{
-      assignments, notifications, courses, schemes,
+      assignments, notifications, courses, schemes, allUsers, addUser,
       addAssignment, updateAssignment, addSuggestion, addNotification, markNotificationRead,
       getAssignmentsForFaculty, getAssignmentsForHod, getNotificationsForUser,
       addCourse, updateCourse, deleteCourse, addScheme, updateScheme
